@@ -13,15 +13,15 @@ SET NAMES utf8mb4;
 -- email_hash = HMAC-SHA256(email normalizado, pepper de config.php), en hex.
 -- brand      = marca de origen de la baja ('all' si no se conoce).
 -- En modo 'global' cualquier fila excluye de todas las marcas; en modo
--- 'per_brand' excluye de su marca, y las filas 'all', spam_complaint y
--- hard_bounce excluyen siempre de todas. El modo se aplica al consultar,
+-- 'per_brand' excluye de su marca, y las filas 'all' excluyen siempre de
+-- todas. El modo se aplica al consultar,
 -- así que cambiarlo no requiere tocar los datos.
 -- --------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `email_suppressions` (
   `id`              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `email_hash`      CHAR(64)        NOT NULL,
   `brand`           VARCHAR(32)     NOT NULL DEFAULT 'all',
-  `reason`          ENUM('link','one_click','mailbox','brevo_unsubscribe','spam_complaint','hard_bounce','manual') NOT NULL,
+  `reason`          ENUM('link','one_click','mailbox','manual','spam_complaint','hard_bounce') NOT NULL,
   `source_campaign` VARCHAR(100)    NULL,
   `created_at`      DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
@@ -32,13 +32,13 @@ CREATE TABLE IF NOT EXISTS `email_suppressions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------------------------
--- Registro de eventos de baja (enlace, un clic, webhook, buzón, manual, API).
--- event_key garantiza la idempotencia (p. ej. hash del id del evento de
--- Brevo o del Message-ID del correo). Sin emails en claro.
+-- Registro de eventos de baja (enlace, un clic, buzón, manual, API).
+-- event_key garantiza la idempotencia (p. ej. hash del Message-ID del
+-- correo recibido en baja@). Sin emails en claro.
 -- --------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `suppression_events` (
   `id`              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `channel`         ENUM('link','one_click','webhook','mailbox','manual','api') NOT NULL,
+  `channel`         ENUM('link','one_click','mailbox','manual','api') NOT NULL,
   `event_key`       CHAR(64)        NULL,
   `event_type`      VARCHAR(40)     NOT NULL,
   `email_hash`      CHAR(64)        NULL,

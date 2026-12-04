@@ -1,6 +1,7 @@
 <?php
 /**
- * Formulario de contacto → contacto@ por Brevo.
+ * Formulario de contacto → aviso a contacto@ por SMTP (Hostinger), con
+ * Reply-To al visitante para poder contestarle directamente.
  * Protección: CSRF sin estado (mín. 3 s desde que se cargó el formulario),
  * campo trampa, límite por IP y validación. No se guarda nada en la base
  * de datos ni se registran los datos enviados.
@@ -52,14 +53,14 @@ if (Http::method() === 'POST') {
         }
 
         if (!$errors) {
-            if (!BrevoMailer::enabled()) {
+            if (!Mailer::enabled()) {
                 $errors[] = 'El formulario no está disponible en este momento. Escribinos directamente a ' . $to . '.';
             } else {
                 $subject = 'Contacto web: ' . mb_substr($old['nombre'], 0, 60) . ($old['empresa'] !== '' ? ' (' . mb_substr($old['empresa'], 0, 60) . ')' : '');
                 $text = "Nombre: {$old['nombre']}\nEmail: {$old['email']}\nEmpresa: {$old['empresa']}\n\n{$old['mensaje']}\n";
                 $html = '<p><strong>Nombre:</strong> ' . e($old['nombre']) . '<br><strong>Email:</strong> ' . e($old['email'])
                       . '<br><strong>Empresa:</strong> ' . e($old['empresa']) . '</p><p>' . nl2br(e($old['mensaje'])) . '</p>';
-                if (BrevoMailer::send($to, $subject, $html, $text, $old['email'], ['contacto'])) {
+                if (Mailer::send($to, $subject, $text, $html, ['reply_to' => $old['email']])) {
                     $sent = true;
                     Logger::info('contact.sent');
                 } else {

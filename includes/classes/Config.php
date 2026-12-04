@@ -1,7 +1,7 @@
 <?php
 /**
  * Acceso de solo lectura a la configuración (config.php devuelve un array).
- * Uso: Config::get('brevo.api_key', '')
+ * Uso: Config::get('mail.host', 'smtp.hostinger.com')
  */
 final class Config
 {

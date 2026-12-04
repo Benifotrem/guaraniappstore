@@ -38,8 +38,8 @@ return [
         'representative' => 'César Ruzafa Alberola',
         'contact_email'  => 'contacto@guaraniappstore.com',
         'unsubscribe_email' => 'baja@guaraniappstore.com',
-        // Objeto social EXACTO del estatuto. Vacío = no se muestra (pendiente).
-        'purpose'        => '',
+        // Objeto social: literal del artículo cuarto del estatuto.
+        'purpose'        => 'La E.A.S. tendrá por objeto principal 62090 - OTRAS ACTIVIDADES DE TECNOLOGÍA DE LA INFORMACIÓN Y SERVICIOS INFORMÁTICOS y por objeto secundario 62020 - ACTIVIDADES DE CONSULTORÍA Y GESTIÓN DE SERVICIOS INFORMÁTICOS. O podrá realizar todo tipo de actividades civiles y comerciales lícitas.',
     ],
 
     // ----------------------------------------------------------------------
@@ -48,16 +48,18 @@ return [
     // ----------------------------------------------------------------------
     'privacy' => [
         'processors' => [
-            // location vacío = no se muestra (pendiente de confirmar).
-            ['name' => 'Brevo', 'purpose' => 'Envío de emails transaccionales (confirmaciones de baja y respuestas de contacto) y de comunicaciones a contactos que dieron su consentimiento.', 'location' => 'Unión Europea'],
-            ['name' => 'Hostinger', 'purpose' => 'Alojamiento de este sitio web, de su base de datos y del centro de bajas.', 'location' => ''],
-            ['name' => 'Google Workspace', 'purpose' => 'Correo corporativo y buzón de bajas.', 'location' => ''],
-            // ['name' => 'Proveedor del servidor de envío de campañas', 'purpose' => '...', 'location' => '...'],
+            ['name' => 'Hostinger', 'purpose' => 'Alojamiento de este sitio web, de su base de datos y del centro de bajas; servidor del robot de captación; correo de envío de los avisos.', 'location' => 'Web: Brasil. Copias de seguridad: Estados Unidos (Carolina del Norte). Servidor del robot de captación: Alemania (Unión Europea).'],
+            ['name' => 'Google Workspace (Google LLC)', 'purpose' => 'Correo corporativo y buzón de bajas.', 'location' => 'Centros de datos de Google en Estados Unidos y otros países.'],
+            ['name' => 'Meta Platforms', 'purpose' => 'Facebook, Instagram y WhatsApp, canales por los que nos escriben los interesados.', 'location' => ''],
+            ['name' => 'Anthropic', 'purpose' => 'Proveedor de inteligencia artificial.', 'location' => 'Estados Unidos.'],
         ],
-        // Plazos de conservación. Vacío = se indica "pendiente de definir".
+        // Servidores de las marcas (se muestra en la política de privacidad)
+        'brand_servers_location' => 'Brasil',
+        // Plazos de conservación
         'retention' => [
-            'prospects' => '',   // emails genéricos y nombres de negocios (worker de campañas)
-            'contact'   => '',   // mensajes del formulario de contacto
+            'prospects' => '12 meses desde su obtención o hasta la baja, lo que ocurra antes.',
+            'suppression' => 'De forma indefinida, solo la huella criptográfica con clave, para no volver a contactar.',
+            'contact'   => '12 meses desde el último contacto. Si la persona se hace cliente, el plazo que exija la normativa fiscal.',
         ],
         'last_updated' => '2026-12-04',
     ],
@@ -205,19 +207,21 @@ return [
     ],
 
     // ----------------------------------------------------------------------
-    // Brevo (OPCIONAL). Si api_key está vacío, no se envían emails
-    // transaccionales y el webhook queda desactivado. El centro de bajas
-    // funciona igual sin Brevo.
+    // Correo saliente (SMTP autenticado de Hostinger). Confirmaciones de
+    // baja y avisos del formulario de contacto. Nunca se usa mail().
+    // enabled = false → no se envía nada (el centro de bajas funciona igual).
     // ----------------------------------------------------------------------
-    'brevo' => [
-        'api_key'      => '',
-        'sender_email' => 'no-reply@guaraniappstore.com',
-        'sender_name'  => 'Guarani App Store',
-        // Webhook: POST /api/brevo/webhook
-        'webhook_enabled' => false,
-        'webhook_secret'  => 'CAMBIAR_64_HEX',
-        // Brevo lo envía en la cabecera configurada o como ?secret= en la URL.
-        'webhook_header'  => 'X-Webhook-Secret',
+    'mail' => [
+        'enabled'    => false,
+        'host'       => 'smtp.hostinger.com',
+        'port'       => 465,
+        'encryption' => 'ssl',            // ssl (465) | tls (587, STARTTLS)
+        'username'   => 'avisos@teinforma.pro',
+        'password'   => '',
+        'from_email' => 'avisos@teinforma.pro',
+        'from_name'  => 'Guarani App Store',
+        'reply_to'   => 'contacto@guaraniappstore.com',
+        'timeout'    => 15,
     ],
 
     // ----------------------------------------------------------------------

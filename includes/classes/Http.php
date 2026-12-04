@@ -6,6 +6,9 @@ final class Http
 {
     private static ?string $nonce = null;
 
+    /** En tests, json()/redirect() lanzan HttpResponse en vez de terminar el proceso. */
+    public static bool $testing = false;
+
     public static function method(): string
     {
         return strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
@@ -84,6 +87,9 @@ final class Http
 
     public static function json(array $data, int $status = 200, array $headers = []): never
     {
+        if (self::$testing) {
+            throw new HttpResponse($status, $data, $headers);
+        }
         http_response_code($status);
         header('Content-Type: application/json; charset=utf-8');
         header('Cache-Control: no-store');
@@ -96,15 +102,39 @@ final class Http
 
     public static function redirect(string $url, int $status = 303): never
     {
+        if (self::$testing) {
+            throw new HttpResponse($status, ['location' => $url]);
+        }
         header('Location: ' . $url, true, $status);
         exit;
+    }
+
+    /** Páginas con tokens o datos personales: sin caché y sin Referer. */
+    public static function noStore(): void
+    {
+        if (!headers_sent()) {
+            header('Cache-Control: no-store, max-age=0');
+            header('Pragma: no-cache');
+            header('Referrer-Policy: no-referrer');
+            header('X-Robots-Tag: noindex, nofollow');
+        }
+    }
+
+    /** Cuerpo bruto de la petición (máx. $maxBytes). No se registra nunca. */
+    public static function rawBody(int $maxBytes = 1048576): ?string
+    {
+        if (self::$testing && isset($GLOBALS['__TEST_BODY'])) {
+            return (string) $GLOBALS['__TEST_BODY'];
+        }
+        $raw = file_get_contents('php://input', false, null, 0, $maxBytes + 1);
+        return ($raw === false || strlen($raw) > $maxBytes) ? null : $raw;
     }
 
     /** Lee el cuerpo JSON de la petición (máx. $maxBytes). No se registra nunca. */
     public static function jsonBody(int $maxBytes = 1048576): ?array
     {
-        $raw = file_get_contents('php://input', false, null, 0, $maxBytes + 1);
-        if ($raw === false || strlen($raw) > $maxBytes) {
+        $raw = self::rawBody($maxBytes);
+        if ($raw === null) {
             return null;
         }
         $data = json_decode($raw, true);

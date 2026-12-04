@@ -25,7 +25,6 @@ return static function (Router $r): void {
     $r->post('/baja/{token}', $c('unsubscribe/confirm.php'));
 
     // ------------------------------------------------------------------ API
-    $r->post('/api/brevo/webhook', $c('api/brevo_webhook.php'));
     $r->post('/api/suppressions/check', $c('api/check.php'));
     $r->post('/api/suppressions/check-batch', $c('api/check_batch.php'));
     $r->post('/api/tokens/unsubscribe', $c('api/tokens.php'));

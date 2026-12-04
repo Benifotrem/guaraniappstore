@@ -43,7 +43,7 @@ $logDays    = (int) Config::get('logs.file_retention_days', 90);
             Así podemos comprobar que no volvemos a escribir a esa dirección sin conservar la dirección.
         </p>
         <h3>Formulario de contacto</h3>
-        <p>Nombre, email, empresa (opcional) y el contenido del mensaje. Se envían por email a <?= e($contact) ?> y no se guardan en la base de datos de este sitio.</p>
+        <p>Nombre, email, empresa (opcional) y el contenido del mensaje. Se envían por email a <?= e($contact) ?> a través del correo de Hostinger y no se guardan en la base de datos de este sitio.</p>
         <h3>Navegación por este sitio</h3>
         <p>
             Las páginas públicas no usan cookies ni herramientas de analítica o publicidad. Para limitar abusos se guarda
@@ -82,13 +82,16 @@ $logDays    = (int) Config::get('logs.file_retention_days', 90);
                     <tr>
                         <td><?= e($p['name'] ?? '') ?></td>
                         <td><?= e($p['purpose'] ?? '') ?></td>
-                        <td><?= e(($p['location'] ?? '') !== '' ? $p['location'] : 'Fuera de Paraguay') ?></td>
+                        <td><?= e($p['location'] ?? '') ?></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
         <p>El uso de estos proveedores supone una transferencia internacional de datos.</p>
+        <?php if ((string) Config::get('privacy.brand_servers_location', '') !== ''): ?>
+            <p>Los servicios de las marcas <?= e(implode(' y ', array_map(fn($b) => $b['name'], $brands))) ?> se alojan en servidores en <?= e(Config::get('privacy.brand_servers_location')) ?>.</p>
+        <?php endif; ?>
         <p>
             <strong>Sociedades del grupo.</strong> Los datos podrán comunicarse a sociedades del grupo que presten el servicio
             contratado, como Poivy Network (participada al 75 %) cuando esté constituida. Una baja se respeta en todas las
@@ -101,7 +104,7 @@ $logDays    = (int) Config::get('logs.file_retention_days', 90);
                 <thead><tr><th>Datos</th><th>Plazo</th></tr></thead>
                 <tbody>
                     <tr><td>Emails genéricos y nombres de negocios</td><td><?= e(($retention['prospects'] ?? '') !== '' ? $retention['prospects'] : $pending) ?></td></tr>
-                    <tr><td>Lista de exclusión (huella criptográfica, sin email)</td><td>Mientras sea necesaria para no volver a escribir a esa dirección.</td></tr>
+                    <tr><td>Lista de exclusión (huella criptográfica, sin email)</td><td><?= e(($retention['suppression'] ?? '') !== '' ? $retention['suppression'] : $pending) ?></td></tr>
                     <tr><td>Registro de eventos de baja (sin email)</td><td><?= $eventsDays ?> días.</td></tr>
                     <tr><td>Mensajes de contacto</td><td><?= e(($retention['contact'] ?? '') !== '' ? $retention['contact'] : $pending) ?></td></tr>
                     <tr><td>Registros técnicos del sitio (sin emails)</td><td><?= $logDays ?> días; IP seudonimizada, 24 horas.</td></tr>

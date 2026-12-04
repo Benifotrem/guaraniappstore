@@ -20,11 +20,13 @@ Sitio corporativo de GUARANI APP STORE E.A.S. UNIPERSONAL, escaparate de sus mar
 
 ## Datos pendientes (pedir al usuario, no inventar)
 
-- **Objeto social** exacto del estatuto: `company.purpose`.
-- **Ubicación o país** de los servidores de Hostinger y de Google Workspace, para la política de privacidad: `privacy.processors[].location`.
-- **Plazo de conservación** de los emails genéricos y nombres de negocios que usa el worker de campañas: `privacy.retention.prospects`.
-- **Plazo de conservación** de los mensajes del formulario de contacto: `privacy.retention.contact`.
-- **Proveedor del servidor de envío** de las campañas B2B (si no es Brevo), para la lista de encargados.
+- Ninguno por ahora. Los datos del objeto social, las ubicaciones de proveedores y los plazos de conservación los aportó el usuario (04/12/2026) y están en `config.example.php`.
+- No hay proveedor de campañas: no se menciona ninguno en la web.
+
+## Correo saliente
+
+- Todo el correo sale por el **SMTP autenticado de Hostinger** (`smtp.hostinger.com:465`, SSL) desde `avisos@teinforma.pro`, con Reply-To `contacto@guaraniappstore.com`. Clase `Mailer`, sin Composer.
+- **Brevo está eliminado** (ni clase, ni webhook, ni API key, ni include SPF). Nunca se usa `mail()` sin autenticación.
 
 ## Convenciones del código
 
