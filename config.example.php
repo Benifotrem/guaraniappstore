@@ -38,6 +38,22 @@ return [
         'representative' => 'César Ruzafa Alberola',
         'contact_email'  => 'contacto@guaraniappstore.com',
         'unsubscribe_email' => 'baja@guaraniappstore.com',
+        // Objeto social tal como figura en el estatuto (revísalo)
+        'purpose'        => 'Desarrollo, licenciamiento y comercialización de software, y prestación de servicios informáticos y de tecnologías de la información.',
+    ],
+
+    // ----------------------------------------------------------------------
+    // Política de privacidad: proveedores que tratan datos por cuenta de la
+    // EAS (encargados). Se muestran tal cual en /privacidad.
+    // ----------------------------------------------------------------------
+    'privacy' => [
+        'processors' => [
+            ['name' => 'Brevo (Sendinblue SAS)', 'purpose' => 'Envío de emails transaccionales (confirmaciones de baja y respuestas de contacto) y de comunicaciones a contactos que dieron su consentimiento.', 'location' => 'Francia (Unión Europea)'],
+            ['name' => 'Hostinger', 'purpose' => 'Alojamiento de este sitio web, de su base de datos y del centro de bajas.', 'location' => 'Unión Europea'],
+            ['name' => 'Google Workspace (Google LLC)', 'purpose' => 'Correo corporativo y buzón de bajas.', 'location' => 'Estados Unidos y otros países donde Google tiene centros de datos'],
+            // ['name' => 'Proveedor del servidor de envío de campañas', 'purpose' => '...', 'location' => '...'],
+        ],
+        'last_updated' => '2026-12-04',
     ],
 
     // ----------------------------------------------------------------------
@@ -125,6 +141,9 @@ return [
             'url'      => 'https://digamelo.pro',
             'sender'   => 'digamelo@teinforma.pro',
             'tagline'  => 'Automatización de WhatsApp para profesionales y negocios.',
+            'description' => 'Dígamelo responde, agenda y da seguimiento a sus clientes por WhatsApp de forma automática, para que ningún mensaje quede sin respuesta aunque usted esté ocupado.',
+            'audience' => ['Profesionales independientes: médicos, odontólogos, abogados, escribanos', 'Comercios y negocios de servicios', 'Equipos de atención al cliente y ventas'],
+            'features' => ['Respuestas automáticas a las consultas frecuentes', 'Agenda de turnos y recordatorios', 'Derivación a una persona cuando hace falta', 'Historial ordenado de cada conversación'],
         ],
         'virusyry' => [
             'name'     => 'ViruSyry',
@@ -133,6 +152,9 @@ return [
             'url'      => 'https://virusyry.pro',
             'sender'   => 'virusyry@teinforma.pro',
             'tagline'  => 'La solución para estudios contables.',
+            'description' => 'ViruSyry ordena el trabajo diario del estudio contable: clientes, documentación, vencimientos y comunicación, en un solo lugar.',
+            'audience' => ['Estudios contables', 'Contadores independientes', 'Departamentos de contabilidad de empresas'],
+            'features' => ['Control de vencimientos y obligaciones de cada cliente', 'Recepción y orden de la documentación', 'Comunicación con los clientes desde un mismo lugar', 'Seguimiento del estado de cada trabajo'],
         ],
         'poivy' => [
             'name'     => 'Poivy Network',
@@ -141,6 +163,9 @@ return [
             'url'      => '',
             'sender'   => '',
             'tagline'  => '',
+            'description' => '',
+            'audience' => [],
+            'features' => [],
         ],
     ],
 

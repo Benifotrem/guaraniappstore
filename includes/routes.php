@@ -36,6 +36,10 @@ return static function (Router $r): void {
     $r->post('/admin/logout', $c('admin/logout.php'));
     $r->get('/admin', $c('admin/index.php'));
 
+    // Los módulos solo se cargan en las rutas del panel.
+    if (Http::path() !== '/admin' && !str_starts_with(Http::path(), '/admin/')) {
+        return;
+    }
     AdminModules::load((array) Config::get('admin.modules', []));
     AdminModules::register($r, static function (array $module): void {
         AdminAuth::requireLogin($module);

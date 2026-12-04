@@ -1,80 +1,60 @@
+<?php
+$siteName  = (string) Config::get('site.name', 'Guarani App Store');
+$fullTitle = isset($page_title) ? $page_title . ' · ' . $siteName : $siteName . ' · Software y servicios informáticos en Paraguay';
+$desc      = $page_description ?? 'Guarani App Store es una empresa paraguaya de software y servicios informáticos. Conozca nuestras marcas: Dígamelo y ViruSyry.';
+$current   = Http::path();
+$nav = [['/', 'Inicio']];
+foreach (Brands::active() as $slug => $b) {
+    if (($b['type'] ?? 'brand') === 'brand') {
+        $nav[] = ['/' . $slug, $b['name']];
+    }
+}
+$nav[] = ['/comunicaciones', 'Comunicaciones'];
+$nav[] = ['/contacto', 'Contacto'];
+?>
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-PY">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Guarani App Store - Showcase de aplicaciones web en producción. Descubre nuestras apps y blog sobre IA aplicada a PYMEs.">
-    <meta name="keywords" content="aplicaciones web, desarrollo web, Paraguay, IA, PYMEs, transformación digital">
-    <title><?php echo $page_title ?? 'Guarani App Store - Apps en Producción'; ?></title>
-
-    <!-- CSS -->
-    <link rel="stylesheet" href="<?php echo ASSETS_URL; ?>/css/styles.css?v=<?php echo filemtime(PUBLIC_PATH . '/assets/css/styles.css'); ?>">
-    <link rel="stylesheet" href="<?php echo ASSETS_URL; ?>/css/landing.css?v=<?php echo filemtime(PUBLIC_PATH . '/assets/css/landing.css'); ?>">
-
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="<?php echo ASSETS_URL; ?>/images/favicon.png">
-
-    <!-- Open Graph / Facebook -->
+    <title><?= e($fullTitle) ?></title>
+    <meta name="description" content="<?= e($desc) ?>">
+    <?php if (!empty($noindex)): ?><meta name="robots" content="noindex, nofollow"><?php endif; ?>
+    <link rel="canonical" href="<?= e(url(ltrim($current, '/'))) ?>">
+    <link rel="stylesheet" href="<?= e(asset('css/styles.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('css/landing.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('css/site.css')) ?>">
+    <link rel="icon" type="image/png" href="<?= e(asset('images/logo.png')) ?>">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="<?php echo SITE_URL; ?>">
-    <meta property="og:title" content="Guarani App Store - Apps en Producción">
-    <meta property="og:description" content="Showcase de aplicaciones web en producción y blog sobre IA aplicada a PYMEs">
-    <meta property="og:image" content="<?php echo ASSETS_URL; ?>/images/og-image.png">
-
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="<?php echo SITE_URL; ?>">
-    <meta property="twitter:title" content="Guarani App Store - Apps en Producción">
-    <meta property="twitter:description" content="Showcase de aplicaciones web en producción y blog sobre IA aplicada a PYMEs">
-    <meta property="twitter:image" content="<?php echo ASSETS_URL; ?>/images/og-image.png">
-
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <?php if (isset($additional_head_content)) echo $additional_head_content; ?>
+    <meta property="og:title" content="<?= e($fullTitle) ?>">
+    <meta property="og:description" content="<?= e($desc) ?>">
+    <meta property="og:image" content="<?= e(asset('images/logo.png')) ?>">
 </head>
 <body>
-    <!-- Header / Navigation -->
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <header class="site-header">
         <div class="container">
             <div class="header-content">
-                <!-- Logo -->
                 <div class="logo">
-                    <a href="<?php echo get_url(); ?>">
-                        <img src="<?php echo ASSETS_URL; ?>/images/logo.png"
-                             alt="Guarani App Store"
-                             class="logo-img">
-                        <span class="logo-text">Guarani App Store</span>
+                    <a href="<?= e(url()) ?>">
+                        <img src="<?= e(asset('images/logo.png')) ?>" alt="" class="logo-img" width="40" height="40">
+                        <span class="logo-text"><?= e($siteName) ?></span>
                     </a>
                 </div>
-
-                <!-- Navigation -->
-        <nav class="main-nav">
-            <a href="<?php echo get_url(); ?>" class="nav-link">Inicio</a>
-            <a href="<?php echo get_url('webapps'); ?>" class="nav-link">Apps</a>
-            <a href="<?php echo get_url('blog'); ?>" class="nav-link">Blog</a>
-            <a href="<?php echo get_url('beta'); ?>" class="nav-link nav-link-beta">🚀 Beta Tester</a>
-            <a href="<?php echo get_url('faq'); ?>" class="nav-link">FAQ</a>
-            <a href="#contacto" class="nav-link">Contacto</a>
-        </nav>
-                <!-- Mobile Menu Toggle -->
-                <button class="mobile-menu-toggle" id="mobile-menu-toggle">
-                    <span></span>
-                    <span></span>
-                    <span></span>
+                <nav class="main-nav" aria-label="Principal">
+                    <?php foreach ($nav as [$href, $label]): ?>
+                        <a href="<?= e(url(ltrim($href, '/'))) ?>" class="nav-link<?= $current === $href ? ' is-active' : '' ?>"<?= $current === $href ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
+                    <?php endforeach; ?>
+                </nav>
+                <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu">
+                    <span></span><span></span><span></span>
                 </button>
             </div>
         </div>
-
-                <!-- Mobile Menu -->
-        <div class="mobile-menu" id="mobile-menu">
-            <a href="<?php echo get_url(); ?>" class="mobile-nav-link">Inicio</a>
-            <a href="<?php echo get_url('webapps'); ?>" class="mobile-nav-link">Apps</a>
-            <a href="<?php echo get_url('blog'); ?>" class="mobile-nav-link">Blog</a>
-            <a href="<?php echo get_url('beta'); ?>" class="mobile-nav-link">🚀 Beta Tester</a>
-            <a href="<?php echo get_url('faq'); ?>" class="mobile-nav-link">FAQ</a>
-            <a href="#contacto" class="mobile-nav-link">Contacto</a>
-        </div>
+        <nav class="mobile-menu" id="mobile-menu" aria-label="Menú móvil">
+            <?php foreach ($nav as [$href, $label]): ?>
+                <a href="<?= e(url(ltrim($href, '/'))) ?>" class="mobile-nav-link"><?= e($label) ?></a>
+            <?php endforeach; ?>
+        </nav>
     </header>
+    <main id="contenido">
