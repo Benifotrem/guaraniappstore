@@ -1,38 +1,18 @@
+# Configuración con secretos (nunca al repositorio)
+/config.php
+/public_html/config.php
 .env
-logs/*.log
-public_html/uploads/*
-!public_html/uploads/.gitkeep
-public_html/assets/images/blog/*
-!public_html/assets/images/blog/.gitkeep
-*.backup
-*.backup2
-*.backup3
-.DS_Store
 
-# Scripts temporales
-create_pr.sh
-
-# Vendor (Composer dependencies)
-vendor/
-
-# Archivos de prueba
-*test*.php
-*_test.php
-test_*.php
-phpinfo*.php
-
-# Archivos temporales y backups
+# Registros, copias de seguridad de la migración y temporales
+/logs/
+/backups/
+*.log
 *.bak
-*.bak2
-*.bak3
-*.bak4
-*.backup
-*.backup2
-*.backup3
+*.bak*
 *.save
-*.save.1
-*.save.2
+*.save.*
+*.backup*
 *.broken
-
-# Config (ya debería estar pero por seguridad)
-public_html/config.php
+.DS_Store
+.phpunit.result.cache
+/vendor/
