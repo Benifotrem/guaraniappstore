@@ -3,8 +3,7 @@
         <div class="section-header text-center">
             <h1 class="section-title">Contacto</h1>
             <p class="section-description">
-                Escríbanos a <a href="mailto:<?= e($to) ?>"><?= e($to) ?></a> o use este formulario.
-                Le respondemos a la brevedad.
+                Escribinos a <a href="mailto:<?= e($to) ?>"><?= e($to) ?></a> o usá este formulario.
             </p>
         </div>
 
@@ -12,7 +11,7 @@
             <div class="card-body">
                 <?php if ($sent): ?>
                     <div class="alert alert-success" role="status">
-                        <p><strong>¡Gracias!</strong> Recibimos su mensaje y le responderemos lo antes posible.</p>
+                        <p><strong>¡Gracias!</strong> Recibimos tu mensaje.</p>
                     </div>
                 <?php endif; ?>
                 <?php if ($errors): ?>
@@ -24,7 +23,7 @@
                 <form method="post" action="<?= e(url('contacto')) ?>" data-once novalidate>
                     <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
                     <div class="hp-field" aria-hidden="true">
-                        <label for="website">No complete este campo</label>
+                        <label for="website">No completes este campo</label>
                         <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
                     </div>
 
@@ -47,7 +46,7 @@
                     <div class="form-group form-check">
                         <input type="checkbox" id="privacidad" name="privacidad" value="1" required>
                         <label for="privacidad">
-                            He leído la <a href="<?= e(url('privacidad')) ?>">política de privacidad</a>. Sus datos se usan solo para responder a su consulta.
+                            Leí la <a href="<?= e(url('privacidad')) ?>">política de privacidad</a>. Tus datos se usan solo para responder a tu consulta.
                         </label>
                     </div>
                     <button type="submit" class="btn btn-primary btn-lg w-full">Enviar mensaje</button>

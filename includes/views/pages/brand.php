@@ -52,8 +52,8 @@
 
 <section class="cta-section bg-guarani-gradient-dark text-center">
     <div class="container">
-        <h2 class="cta-title">Conozca <?= e($brand['name']) ?></h2>
-        <p class="cta-description text-white">Toda la información, planes y novedades están en su sitio web.</p>
+        <h2 class="cta-title">Conocé <?= e($brand['name']) ?></h2>
+        <p class="cta-description text-white">Más información en su sitio web.</p>
         <div class="cta-buttons">
             <?php if ($host): ?>
                 <a href="<?= e($brand['url']) ?>" class="btn btn-light btn-lg" rel="noopener" target="_blank">Visitar <?= e($host) ?></a>

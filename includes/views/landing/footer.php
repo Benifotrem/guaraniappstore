@@ -31,7 +31,7 @@ $co = (array) Config::get('company', []);
                         <li><a href="<?= e(url('aviso-legal')) ?>">Aviso legal</a></li>
                         <li><a href="<?= e(url('privacidad')) ?>">Política de privacidad</a></li>
                         <li><a href="<?= e(url('comunicaciones')) ?>">Comunicaciones comerciales</a></li>
-                        <li><a href="<?= e(url('comunicaciones#baja')) ?>">Darse de baja</a></li>
+                        <li><a href="<?= e(url('comunicaciones#baja')) ?>">Baja de comunicaciones</a></li>
                     </ul>
                 </div>
 

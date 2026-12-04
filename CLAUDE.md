@@ -1,0 +1,35 @@
+# CLAUDE.md · guaraniappstore.com
+
+Sitio corporativo de GUARANI APP STORE E.A.S. UNIPERSONAL, escaparate de sus marcas y centro de bajas común a todas ellas. PHP 8.1+, MySQL y Hostinger compartido.
+
+## Regla principal: no inventar nada
+
+- **Ningún texto público puede afirmar algo que no venga de una fuente verificable.** Se prohíben las funcionalidades, el público objetivo, los precios, los plazos, las cláusulas legales, las ubicaciones de proveedores, los datos societarios y los textos de marketing que no estén respaldados.
+- **Fuentes válidas, por orden:**
+  1. lo que diga el usuario en la conversación;
+  2. el README de cada marca (Dígamelo: `digamelo.pro`; ViruSyry: `virusyry.pro`), que el usuario aporta;
+  3. el comportamiento real del código de este repositorio (por ejemplo, "el GET no da de baja").
+- **Si falta un dato, no se rellena.** Se deja vacío en `config.php`, la vista no lo muestra y se anota en "Datos pendientes" (abajo) para pedírselo al usuario.
+- **Las interpretaciones de leyes (Ley 4868/2013, Decreto 1165/2014, Ley 7593/2025) no se redactan por cuenta propia.** Se cita el artículo que indique el usuario y nada más. El contenido legal debe revisarlo un abogado.
+- **Si un README marca una función como "sin verificar"**, por ejemplo los cobros con Bancard en Dígamelo, no se anuncia en la web.
+
+## Idioma
+
+- Español de Paraguay con **voseo** (vos tenés, podés, escribinos), igual que Dígamelo, que pasó a voseo paraguayo el 28/09/2026.
+- Nunca se escribe "Dígamelo.pro" junto: la marca es "Dígamelo" y el dominio, "digamelo.pro".
+
+## Datos pendientes (pedir al usuario, no inventar)
+
+- **Objeto social** exacto del estatuto: `company.purpose`.
+- **Ubicación o país** de los servidores de Hostinger y de Google Workspace, para la política de privacidad: `privacy.processors[].location`.
+- **Plazo de conservación** de los emails genéricos y nombres de negocios que usa el worker de campañas: `privacy.retention.prospects`.
+- **Plazo de conservación** de los mensajes del formulario de contacto: `privacy.retention.contact`.
+- **Proveedor del servidor de envío** de las campañas B2B (si no es Brevo), para la lista de encargados.
+
+## Convenciones del código
+
+- `config.php` va en la raíz y nunca entra en git. La plantilla es `config.example.php`.
+- **Privacidad de los registros:** nunca se registran cuerpos de petición ni emails. `Logger` redacta los emails y los tokens. La lista de exclusión guarda solo el HMAC-SHA256 del email, con el pepper de la configuración.
+- **CSP sin `unsafe-inline`:** no se usan atributos `style=""` ni `<script>` en línea sin nonce.
+- **Panel modular:** cada módulo es `includes/modules/{id}/module.php` y se activa en `admin.modules`.
+- **Commits** en español, en la rama de trabajo asignada.

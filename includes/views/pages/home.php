@@ -3,15 +3,14 @@
         <div class="hero-content">
             <div>
                 <span class="hero-eyebrow">Software hecho en Paraguay</span>
-                <h1 class="hero-title">Tecnología práctica para que los negocios paraguayos trabajen mejor</h1>
+                <h1 class="hero-title">Software y servicios informáticos desde Paraguay</h1>
                 <p class="hero-description">
                     Somos Guarani App Store, una empresa paraguaya de software y servicios informáticos.
-                    Creamos herramientas sencillas que resuelven problemas concretos del día a día
-                    de profesionales, comercios y estudios.
+                    Desarrollamos y comercializamos <?= e(implode(' y ', array_map(fn($b) => $b['name'], $brands))) ?>.
                 </p>
                 <div class="hero-buttons">
-                    <a href="#marcas" class="btn btn-light btn-lg">Conocer nuestras marcas</a>
-                    <a href="<?= e(url('contacto')) ?>" class="btn btn-outline-light btn-lg">Contactar</a>
+                    <a href="#marcas" class="btn btn-light btn-lg">Conocé nuestras marcas</a>
+                    <a href="<?= e(url('contacto')) ?>" class="btn btn-outline-light btn-lg">Contacto</a>
                 </div>
             </div>
         </div>
@@ -23,23 +22,9 @@
         <div class="section-header text-center">
             <h2 class="section-title">Quiénes somos</h2>
             <p class="section-description">
-                <?= e(Config::get('company.legal_name')) ?> es una empresa constituida en Paraguay que desarrolla
-                y comercializa soluciones de software para empresas y profesionales.
+                <?= e(Config::get('company.legal_name')) ?> (RUC <?= e(Config::get('company.ruc')) ?>) es una empresa paraguaya
+                de software y servicios informáticos, con domicilio en <?= e(Config::get('company.address')) ?>.
             </p>
-        </div>
-        <div class="value-grid">
-            <div class="value-item">
-                <h3>Cercanía</h3>
-                <p>Conocemos la realidad de los negocios paraguayos y diseñamos pensando en ella.</p>
-            </div>
-            <div class="value-item">
-                <h3>Soluciones concretas</h3>
-                <p>Cada marca resuelve un problema específico, sin complicaciones innecesarias.</p>
-            </div>
-            <div class="value-item">
-                <h3>Transparencia</h3>
-                <p>Comunicaciones claras, datos mínimos y baja inmediata cuando usted lo pida.</p>
-            </div>
         </div>
     </div>
 </section>
@@ -48,7 +33,7 @@
     <div class="container">
         <div class="section-header text-center">
             <h2 class="section-title">Nuestras marcas</h2>
-            <p class="section-description">Productos desarrollados y comercializados por Guarani App Store.</p>
+            <p class="section-description">Productos que comercializa Guarani App Store.</p>
         </div>
         <div class="brand-grid">
             <?php foreach ($brands as $slug => $b): ?>
@@ -76,9 +61,9 @@
 <section class="cta-section bg-guarani-gradient-dark text-center">
     <div class="container">
         <h2 class="cta-title">¿Hablamos?</h2>
-        <p class="cta-description text-white">Cuéntenos qué necesita su negocio y le respondemos a la brevedad.</p>
+        <p class="cta-description text-white">Escribinos a <?= e(Config::get('company.contact_email')) ?> o usá el formulario de contacto.</p>
         <div class="cta-buttons">
-            <a href="<?= e(url('contacto')) ?>" class="btn btn-light btn-lg">Escribirnos</a>
+            <a href="<?= e(url('contacto')) ?>" class="btn btn-light btn-lg">Ir al formulario</a>
         </div>
     </div>
 </section>

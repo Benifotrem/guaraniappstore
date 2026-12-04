@@ -8,15 +8,12 @@ $global  = Config::get('suppression.mode', 'global') !== 'per_brand';
         <h1>Comunicaciones comerciales</h1>
         <p class="updated">Última actualización: <?= e(date('d/m/Y', strtotime((string) Config::get('privacy.last_updated', 'now')))) ?></p>
 
-        <p>
-            Si recibió un email de una de nuestras marcas, aquí le explicamos por qué, quién se lo envió y cómo dejar de
-            recibirlos con un solo clic.
-        </p>
+        <p>Si recibiste un email de una de nuestras marcas, acá te explicamos por qué y cómo darte de baja.</p>
 
-        <h2>Quién le escribe</h2>
+        <h2>Quién te escribe</h2>
         <p>
-            Los emails los envía <?= e($co['legal_name'] ?? '') ?> (RUC <?= e($co['ruc'] ?? '') ?>), empresa paraguaya
-            de software, en nombre de sus marcas:
+            <?= e($co['legal_name'] ?? '') ?> (RUC <?= e($co['ruc'] ?? '') ?>), empresa paraguaya de software y servicios
+            informáticos, en nombre de sus marcas:
         </p>
         <div class="table-wrap">
             <table>
@@ -32,44 +29,37 @@ $global  = Config::get('suppression.mode', 'global') !== 'per_brand';
                 </tbody>
             </table>
         </div>
-        <p>Cada email identifica la marca, la empresa y su domicilio, e incluye un enlace para darse de baja.</p>
 
-        <h2>Por qué recibe este email</h2>
+        <h2>Por qué recibís este email</h2>
         <ul>
-            <li>Es una comunicación <strong>entre empresas (B2B)</strong> sobre un producto que puede ser útil para la actividad de su negocio.</li>
-            <li>Se envía solo a direcciones <strong>genéricas de empresa</strong> (como info@ o contacto@) que el propio negocio publica en su <strong>sitio web</strong> o que figuran en <strong>OpenStreetMap</strong>.</li>
-            <li>Se hace bajo el régimen de exclusión voluntaria del artículo 23 de la Ley N.º 4868/2013 de Comercio Electrónico y del artículo 11 de su Decreto N.º 1165/2014: puede pedir la baja en cualquier momento, de forma gratuita, y la respetamos de inmediato.</li>
-            <li>Enviamos pocos emails por campaña y nunca a direcciones que se dieron de baja.</li>
+            <li>Es una comunicación comercial entre empresas (B2B).</li>
+            <li>Se envía solo a direcciones genéricas de empresa (como info@ o contacto@) obtenidas de fuentes públicas: el sitio web del negocio y OpenStreetMap.</li>
+            <li>Se rige por el régimen de baja (opt-out) del artículo 23 de la Ley N.º 4868/2013 de Comercio Electrónico y del artículo 11 de su Decreto N.º 1165/2014.</li>
         </ul>
 
-        <h2 id="baja">Cómo darse de baja</h2>
-        <p>Elija la opción que le resulte más cómoda. Todas son gratuitas y no necesita dar ningún motivo:</p>
+        <h2 id="baja">Cómo darte de baja</h2>
         <ol>
-            <li><strong>Enlace «Darse de baja»</strong> al pie de cualquiera de nuestros emails. Se abre una página de este sitio en la que solo tiene que pulsar «Confirmar baja».</li>
-            <li><strong>Botón «Anular suscripción»</strong> que muestran Gmail, Yahoo, Outlook y otros servicios junto al remitente. La baja es instantánea.</li>
-            <li><strong>Escribir a <a href="mailto:<?= e($baja) ?>?subject=baja"><?= e($baja) ?></a></strong> desde la dirección que quiere dar de baja, con cualquier asunto o texto. Se procesa automáticamente en pocos minutos y le enviamos una confirmación.</li>
+            <li><strong>Enlace de baja</strong> al pie de cualquiera de nuestros emails: se abre una página de este sitio y solo tenés que pulsar «Confirmar baja».</li>
+            <li><strong>Botón de baja de tu servicio de correo</strong> (por ejemplo, el que muestran Gmail o Yahoo junto al remitente): la baja es inmediata.</li>
+            <li><strong>Email a <a href="mailto:<?= e($baja) ?>?subject=baja"><?= e($baja) ?></a></strong> desde la dirección que querés dar de baja. Se procesa automáticamente cada 10 minutos.</li>
         </ol>
         <p>
-            Pedimos confirmación con un botón, en lugar de dar de baja al abrir el enlace, porque algunos antivirus de correo
-            abren automáticamente los enlaces de los emails y podrían dar de baja a alguien sin que lo pidiera.
+            El enlace pide confirmación con un botón, en lugar de dar de baja al abrirlo, porque algunos antivirus de correo
+            abren los enlaces de los emails automáticamente.
         </p>
 
-        <h2>Qué pasa cuando se da de baja</h2>
+        <h2>Qué pasa cuando te das de baja</h2>
         <ul>
             <?php if ($global): ?>
-                <li>Su dirección deja de recibir comunicaciones comerciales de <strong>Guarani App Store y de todas sus marcas</strong>, así como de las sociedades del grupo que se incorporen en el futuro.</li>
+                <li>Tu dirección deja de recibir comunicaciones de Guarani App Store y de todas sus marcas, y de las sociedades del grupo.</li>
             <?php else: ?>
-                <li>Su dirección deja de recibir comunicaciones comerciales de la marca desde la que se dio de baja. Si desea darse de baja de todas, escríbanos a <a href="mailto:<?= e($baja) ?>"><?= e($baja) ?></a>.</li>
+                <li>Tu dirección deja de recibir comunicaciones de la marca desde la que te diste de baja. Si querés darte de baja de todas, escribí a <a href="mailto:<?= e($baja) ?>"><?= e($baja) ?></a>.</li>
             <?php endif; ?>
-            <li>La baja es <strong>inmediata</strong>. Solo si en ese momento ya había un envío en curso, podría recibir un último email dentro de las 48 horas siguientes.</li>
-            <li>No guardamos su email en claro: conservamos solo una huella criptográfica irreversible para comprobar que no le volvemos a escribir. Más detalles en la <a href="<?= e(url('privacidad')) ?>">Política de privacidad</a>.</li>
-            <li>Si más adelante desea volver a recibir información, puede pedirlo escribiendo a <a href="mailto:<?= e($contact) ?>"><?= e($contact) ?></a>.</li>
+            <li>La baja queda registrada en el momento y se aplica a todos los envíos posteriores.</li>
+            <li>No guardamos tu email en claro, sino una huella criptográfica que sirve para comprobar que no te volvemos a escribir. Más detalles en la <a href="<?= e(url('privacidad')) ?>">Política de privacidad</a>.</li>
         </ul>
 
-        <h2>¿Dudas o reclamos?</h2>
-        <p>
-            Escríbanos a <a href="mailto:<?= e($contact) ?>"><?= e($contact) ?></a>. Si cree que recibió un email que no
-            cumple estas reglas, indíquenos la dirección afectada y la fecha, y lo revisaremos.
-        </p>
+        <h2>Dudas o reclamos</h2>
+        <p>Escribinos a <a href="mailto:<?= e($contact) ?>"><?= e($contact) ?></a>.</p>
     </article>
 </section>

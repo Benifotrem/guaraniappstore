@@ -1,7 +1,7 @@
 <?php
 $siteName  = (string) Config::get('site.name', 'Guarani App Store');
 $fullTitle = isset($page_title) ? $page_title . ' · ' . $siteName : $siteName . ' · Software y servicios informáticos en Paraguay';
-$desc      = $page_description ?? 'Guarani App Store es una empresa paraguaya de software y servicios informáticos. Conozca nuestras marcas: Dígamelo y ViruSyry.';
+$desc      = $page_description ?? 'Guarani App Store es una empresa paraguaya de software y servicios informáticos. Marcas: ' . implode(', ', array_map(fn($b) => $b['name'], Brands::active())) . '.';
 $current   = Http::path();
 $nav = [['/', 'Inicio']];
 foreach (Brands::active() as $slug => $b) {

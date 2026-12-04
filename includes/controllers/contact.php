@@ -19,29 +19,29 @@ if (Http::method() === 'POST') {
     $csrfOk = Csrf::verify('contacto', $_POST['_csrf'] ?? null, '', 7200, 3);
 
     if (!$csrfOk) {
-        $errors[] = 'El formulario caducó o se envió demasiado rápido. Por favor, inténtelo de nuevo.';
+        $errors[] = 'El formulario caducó o se envió demasiado rápido. Por favor, intentá de nuevo.';
     } elseif (!RateLimiter::hit('contact.ip', Http::clientIpHash(), 5, 3600)) {
         http_response_code(429);
-        $errors[] = 'Ha enviado demasiados mensajes. Por favor, inténtelo de nuevo más tarde o escríbanos a ' . $to . '.';
+        $errors[] = 'Enviaste demasiados mensajes. Probá más tarde o escribinos a ' . $to . '.';
     } elseif ($isBot) {
         // Se responde como si se hubiera enviado para no dar pistas al bot.
         Logger::info('contact.honeypot');
         $sent = true;
     } else {
         if ($old['nombre'] === '' || mb_strlen($old['nombre']) > 100) {
-            $errors[] = 'Indique su nombre (máximo 100 caracteres).';
+            $errors[] = 'Indicá tu nombre (máximo 100 caracteres).';
         }
         if (!filter_var($old['email'], FILTER_VALIDATE_EMAIL) || mb_strlen($old['email']) > 190) {
-            $errors[] = 'Indique un email válido.';
+            $errors[] = 'Indicá un email válido.';
         }
         if (mb_strlen($old['empresa']) > 150) {
             $errors[] = 'El nombre de la empresa es demasiado largo.';
         }
         if (mb_strlen($old['mensaje']) < 10 || mb_strlen($old['mensaje']) > 5000) {
-            $errors[] = 'Escriba un mensaje de entre 10 y 5000 caracteres.';
+            $errors[] = 'Escribí un mensaje de entre 10 y 5000 caracteres.';
         }
         if (empty($_POST['privacidad'])) {
-            $errors[] = 'Debe aceptar la política de privacidad.';
+            $errors[] = 'Tenés que aceptar la política de privacidad.';
         }
         // Cabeceras inyectadas en campos de una línea
         foreach (['nombre', 'email', 'empresa'] as $k) {
@@ -53,7 +53,7 @@ if (Http::method() === 'POST') {
 
         if (!$errors) {
             if (!BrevoMailer::enabled()) {
-                $errors[] = 'El formulario no está disponible en este momento. Escríbanos directamente a ' . $to . '.';
+                $errors[] = 'El formulario no está disponible en este momento. Escribinos directamente a ' . $to . '.';
             } else {
                 $subject = 'Contacto web: ' . mb_substr($old['nombre'], 0, 60) . ($old['empresa'] !== '' ? ' (' . mb_substr($old['empresa'], 0, 60) . ')' : '');
                 $text = "Nombre: {$old['nombre']}\nEmail: {$old['email']}\nEmpresa: {$old['empresa']}\n\n{$old['mensaje']}\n";
@@ -63,7 +63,7 @@ if (Http::method() === 'POST') {
                     $sent = true;
                     Logger::info('contact.sent');
                 } else {
-                    $errors[] = 'No pudimos enviar su mensaje. Por favor, escríbanos directamente a ' . $to . '.';
+                    $errors[] = 'No pudimos enviar tu mensaje. Escribinos directamente a ' . $to . '.';
                 }
             }
         }
@@ -75,7 +75,7 @@ if (Http::method() === 'POST') {
 
 View::render('pages/contact', [
     'page_title'       => 'Contacto',
-    'page_description' => 'Contacte con Guarani App Store.',
+    'page_description' => 'Contacto de Guarani App Store.',
     'errors'           => $errors,
     'old'              => $old,
     'sent'             => $sent,
