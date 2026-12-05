@@ -16,6 +16,7 @@ function test_config(array $overrides = []): array
     $base['security']['unsubscribe_token_key'] = str_repeat('k', 64);
     $base['security']['email_hash_pepper'] = str_repeat('p', 64);
     $base['security']['ip_hash_key'] = str_repeat('i', 64);
+    $base['security']['totp_key'] = str_repeat('t', 64);
     $base['api']['tokens'] = ['worker' => TEST_API_TOKEN];
     $base['api']['allowed_ips'] = [];
     $base['logs']['path'] = sys_get_temp_dir() . '/gas-tests-' . getmypid();
@@ -36,6 +37,8 @@ function reset_env(array $configOverrides = []): void
     Http::$testing = true;
     Mailer::$transport = null;
     $_POST = [];
+    $_GET = [];
+    $_SESSION = [];
     $_SERVER['REMOTE_ADDR'] = '203.0.113.5';
     $_SERVER['REQUEST_URI'] = '/';
     unset($_SERVER['HTTP_AUTHORIZATION'], $GLOBALS['__TEST_BODY']);
@@ -111,4 +114,49 @@ function contains(string $needle, string $haystack, string $msg = ''): void
     if (!str_contains($haystack, $needle)) {
         throw new AssertionError(($msg ? $msg . ': ' : '') . "no contiene «{$needle}»");
     }
+}
+
+// ------------------------------------------------------------ panel
+const TEST_ADMIN_PASSWORD = 'clave-de-prueba-larga-123';
+
+/** Crea un administrador con 2FA y devuelve [id, secreto TOTP en claro]. */
+function create_admin(string $username = 'cesar', bool $totp = true): array
+{
+    $secret = Totp::generateSecret();
+    $db = Database::getInstance();
+    $db->execute(
+        'INSERT INTO admin_users (username, password_hash, totp_secret, totp_enabled, password_changed_at) VALUES (?, ?, ?, ?, ?)',
+        [$username, password_hash(TEST_ADMIN_PASSWORD, PASSWORD_BCRYPT, ['cost' => 4]), $totp ? Totp::encrypt($secret) : null, $totp ? 1 : 0, '2026-12-01 00:00:00']
+    );
+    return [(int) $db->lastInsertId(), $secret];
+}
+
+/** Ejecuta un controlador de un módulo del panel con el guard de acceso. */
+function admin_request(string $moduleId, string $controller, string $method = 'GET', array $post = [], array $get = []): array
+{
+    AdminModules::load(['resumen', 'bajas', 'eventos', 'perfil']);
+    $module = AdminModules::all()[$moduleId];
+    $_SERVER['REQUEST_METHOD'] = $method;
+    $_SERVER['REQUEST_URI'] = '/admin/' . $moduleId;
+    $_POST = $post;
+    $_GET = $get;
+    http_response_code(200);
+    ob_start();
+    try {
+        AdminAuth::requireLogin($module);
+        run_controller($module['dir'] . '/' . $controller, ['params' => [], 'module' => $module]);
+        return ['status' => (int) http_response_code(), 'body' => (string) ob_get_clean(), 'json' => null];
+    } catch (HttpResponse $r) {
+        ob_end_clean();
+        return ['status' => $r->status, 'body' => json_encode($r->data), 'json' => $r->data];
+    }
+}
+
+/** Inicia sesión completa (contraseña + TOTP) y devuelve el secreto. */
+function admin_login(string $username = 'cesar'): string
+{
+    [, $secret] = create_admin($username);
+    ok(AdminAuth::attemptPassword($username, TEST_ADMIN_PASSWORD)['ok'], 'contraseña');
+    ok(AdminAuth::verifyTotp(Totp::code($secret, intdiv(time(), 30)))['ok'], 'totp');
+    return $secret;
 }

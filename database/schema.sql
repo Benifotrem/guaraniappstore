@@ -89,7 +89,7 @@ CREATE TABLE IF NOT EXISTS `admin_users` (
   `username`            VARCHAR(50)  NOT NULL,
   `email`               VARCHAR(190) NULL,
   `password_hash`       VARCHAR(255) NOT NULL,
-  `totp_secret`         VARCHAR(64)  NULL,
+  `totp_secret`         VARCHAR(255) NULL,  -- cifrado con security.totp_key
   `totp_enabled`        TINYINT(1)   NOT NULL DEFAULT 0,
   `totp_last_step`      BIGINT       NULL,
   `failed_attempts`     INT UNSIGNED NOT NULL DEFAULT 0,

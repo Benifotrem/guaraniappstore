@@ -42,7 +42,7 @@ CREATE TABLE admin_users (
   username VARCHAR(50) NOT NULL UNIQUE,
   email VARCHAR(190) NULL,
   password_hash VARCHAR(255) NOT NULL,
-  totp_secret VARCHAR(64) NULL,
+  totp_secret VARCHAR(255) NULL,
   totp_enabled INTEGER NOT NULL DEFAULT 0,
   totp_last_step INTEGER NULL,
   failed_attempts INTEGER NOT NULL DEFAULT 0,

@@ -95,6 +95,17 @@ final class AdminModules
         return $items;
     }
 
+    /**
+     * Renderiza una vista de un módulo dentro del layout del panel.
+     * $view es relativa a la carpeta del módulo (p. ej. 'views/index.php').
+     */
+    public static function render(array $module, string $view, array $data = []): void
+    {
+        $data += ['page_title' => $module['title'] ?? 'Panel', 'module' => $module];
+        $content = View::include($module['dir'] . '/' . ltrim($view, '/'), $data);
+        echo View::include(INCLUDES_PATH . '/views/layouts/admin.php', $data + ['content' => $content]);
+    }
+
     /** Primera ruta del menú (destino de /admin). */
     public static function home(): string
     {

@@ -143,7 +143,11 @@ Devuelve los valores válidos para los filtros, con su etiqueta en español. El 
       { "id": "whatsapp",  "label": "WhatsApp" }
     ],
     "sectors": [
-      { "id": "ferreteria", "label": "Ferretería" }
+      { "id": "odontologia",           "label": "Odontología" },
+      { "id": "salud",                 "label": "Clínicas y consultorios de salud" },
+      { "id": "talleres_mecanicos",    "label": "Talleres mecánicos" },
+      { "id": "barberias_peluquerias", "label": "Barberías y peluquerías" },
+      { "id": "comercios_servicios",   "label": "Comercios y servicios" }
     ],
     "brands": [
       { "id": "digamelo", "label": "Dígamelo" },
@@ -162,7 +166,8 @@ Devuelve los valores válidos para los filtros, con su etiqueta en español. El 
 ```
 
 - `prospect_statuses`, `sources` y `publication_statuses` son los valores fijos de esta versión de la API. Añadir uno es un cambio compatible; quitar o renombrar uno exige la versión `v2`.
-- `sectors` es una lista **gestionada por el robot**. El sector del ejemplo es ilustrativo. Los `brands` deben coincidir con los slugs de `brands` del `config.php` del panel.
+- `sectors`: la lista inicial está fijada en el `config.php` del panel (`captacion_meta.sectors`) y es la del ejemplo. El robot usa **exactamente esos slugs** y puede devolver más si se amplía la lista: para añadir un sector, se añade en los dos lados. Si el robot devuelve un slug que el panel no conoce, el panel muestra la etiqueta del robot.
+- Los `brands` deben coincidir con los slugs de `brands` del `config.php` del panel.
 
 ---
 
@@ -177,7 +182,7 @@ Filtros (todos opcionales y combinables; los de lista aceptan varios valores sep
 | Parámetro | Tipo | Ejemplo |
 |---|---|---|
 | `status` | lista de `prospect_statuses` | `status=new,qualified` |
-| `sector` | lista de `sectors` | `sector=ferreteria` |
+| `sector` | lista de `sectors` | `sector=odontologia,salud` |
 | `source` | lista de `sources` | `source=whatsapp,instagram` |
 | `brand` | lista de `brands` | `brand=digamelo` |
 | `bot_paused` | `true` o `false` | `bot_paused=true` |
@@ -193,10 +198,10 @@ Orden: `last_message_at` descendente.
   "data": [
     {
       "id": "pro_01JEXAMPLEA",
-      "display_name": "Ferretería Ejemplo",
-      "business_name": "Ferretería Ejemplo S.A.",
+      "display_name": "Taller Ejemplo",
+      "business_name": "Taller Ejemplo S.R.L.",
       "status": "qualified",
-      "sector": "ferreteria",
+      "sector": "talleres_mecanicos",
       "source": "whatsapp",
       "brand": "digamelo",
       "contact": {
@@ -232,7 +237,7 @@ Devuelve el mismo objeto con un campo más, `conversations`: un resumen de cada 
 Cambia el estado o el sector de un prospecto. Exige `If-Match`.
 
 ```json
-{ "status": "converted", "sector": "ferreteria" }
+{ "status": "converted", "sector": "talleres_mecanicos" }
 ```
 
 Respuesta: `200` con el prospecto actualizado.
@@ -421,7 +426,7 @@ Parámetros:
     },
     "groups": [
       {
-        "sector": "ferreteria",
+        "sector": "talleres_mecanicos",
         "source": "whatsapp",
         "prospects_new": 10,
         "conversations": 12,
@@ -529,6 +534,7 @@ Esta parte describe cómo se integrará el módulo en este repositorio. Todavía
       'base_url' => '',   // https://… del robot, sin barra final
       'token'    => '',   // token Bearer
       'timeout'  => 10,   // segundos
+      'sectors'  => [ /* slug => etiqueta; ver §3 */ ],
   ],
   ```
 

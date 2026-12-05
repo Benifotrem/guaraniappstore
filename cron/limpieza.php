@@ -6,6 +6,7 @@
  * - rate_limits: más de 24 horas (IP seudonimizada).
  * - suppression_events: más de logs.events_retention_days.
  * - cron_runs: más de logs.cron_retention_days.
+ * - admin_audit_log: más de logs.audit_retention_days.
  * - logs/*.log: más de logs.file_retention_days.
  * La lista de exclusión (email_suppressions) NO se borra nunca.
  */
@@ -27,6 +28,7 @@ $days = static fn(string $key, int $default) => gmdate('Y-m-d H:i:s', time() - m
 $n  = RateLimiter::purge(86400);
 $n += $db->execute('DELETE FROM suppression_events WHERE created_at < ?', [$days('logs.events_retention_days', 730)]);
 $n += $db->execute('DELETE FROM cron_runs WHERE started_at < ?', [$days('logs.cron_retention_days', 90)]);
+$n += $db->execute('DELETE FROM admin_audit_log WHERE created_at < ?', [$days('logs.audit_retention_days', 730)]);
 
 $dir = (string) Config::get('logs.path', ROOT_PATH . '/logs');
 $limit = time() - max(1, (int) Config::get('logs.file_retention_days', 90)) * 86400;

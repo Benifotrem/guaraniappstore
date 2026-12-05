@@ -315,6 +315,123 @@ test('Mailer: rechaza inyección de cabeceras', function () {
     eq(0, count($sent));
 });
 
+// ================================================================== Panel
+test('TOTP: vector de la RFC 6238 y rechazo de códigos reutilizados', function () {
+    reset_env();
+    $secret = Totp::base32Encode('12345678901234567890');
+    eq('287082', Totp::code($secret, intdiv(59, 30)), 'RFC 6238, T=59');
+    eq('081804', Totp::code($secret, intdiv(1111111109, 30)), 'RFC 6238, T=1111111109');
+    $now = 1765000000;
+    $code = Totp::code($secret, intdiv($now, 30));
+    $step = Totp::verify($secret, $code, null, $now);
+    eq(intdiv($now, 30), $step);
+    eq(null, Totp::verify($secret, $code, $step, $now), 'mismo código otra vez');
+    eq(null, Totp::verify($secret, '000000', null, $now + 3600), 'código de otra hora');
+    eq($secret, Totp::decrypt(Totp::encrypt($secret)), 'cifrado ida y vuelta');
+    ok(!str_contains(Totp::encrypt($secret), $secret), 'el secreto no se guarda en claro');
+});
+
+test('Panel: sin sesión redirige al acceso; con contraseña + TOTP entra', function () {
+    reset_env();
+    eq('/admin/login', admin_request('resumen', 'controllers/index.php')['json']['location'] ?? null);
+    admin_login();
+    $r = admin_request('resumen', 'controllers/index.php');
+    eq(200, $r['status']);
+    contains('Direcciones excluidas', $r['body']);
+    eq(1, (int) Database::getInstance()->fetchColumn("SELECT COUNT(*) FROM admin_audit_log WHERE action = 'login_ok'"));
+});
+
+test('Panel: la contraseña sola no da acceso y una cuenta sin 2FA no entra', function () {
+    reset_env();
+    create_admin('cesar');
+    ok(AdminAuth::attemptPassword('cesar', TEST_ADMIN_PASSWORD)['ok']);
+    eq(null, AdminAuth::user(), 'pendiente de TOTP no es sesión');
+    eq(false, AdminAuth::verifyTotp('000000')['ok']);
+    eq(null, AdminAuth::user());
+    create_admin('sin2fa', false);
+    $r = AdminAuth::attemptPassword('sin2fa', TEST_ADMIN_PASSWORD);
+    eq(false, $r['ok']);
+    contains('--reset-2fa', $r['error']);
+});
+
+test('Panel: bloqueo tras 5 fallos y mensaje igual para usuario inexistente', function () {
+    reset_env();
+    create_admin('cesar');
+    $msg = AdminAuth::attemptPassword('noexiste', 'x')['error'];
+    for ($i = 0; $i < 5; $i++) {
+        eq($msg, AdminAuth::attemptPassword('cesar', 'incorrecta')['error']);
+    }
+    $r = AdminAuth::attemptPassword('cesar', TEST_ADMIN_PASSWORD);
+    eq(false, $r['ok'], 'bloqueada aunque la clave sea correcta');
+    eq($msg, $r['error']);
+});
+
+test('Panel: un POST sin CSRF de sesión se rechaza (403)', function () {
+    reset_env();
+    admin_login();
+    eq(403, admin_request('bajas', 'controllers/create.php', 'POST', ['email' => 'info@x.com.py', 'brand' => 'all'])['status']);
+    eq(0, suppressed_count());
+});
+
+test('Panel: baja manual guarda solo la huella; la consulta no guarda el email', function () {
+    reset_env();
+    admin_login();
+    $csrf = Csrf::sessionToken();
+    admin_request('bajas', 'controllers/create.php', 'POST', ['_csrf' => $csrf, 'email' => 'Info@Ferreteria.com.py', 'brand' => 'all', 'note' => 'por teléfono']);
+    eq(1, suppressed_count());
+    $row = Database::getInstance()->fetchOne('SELECT * FROM email_suppressions');
+    eq(EmailHash::of('info@ferreteria.com.py'), $row['email_hash']);
+    eq('manual', $row['reason']);
+    admin_request('bajas', 'controllers/lookup.php', 'POST', ['_csrf' => $csrf, 'email' => 'info@ferreteria.com.py']);
+    $page = admin_request('bajas', 'controllers/index.php')['body'];
+    contains('Excluida', $page);
+    contains('i***@ferreteria.com.py', $page);
+    ok(!str_contains($page, 'info@ferreteria.com.py'), 'la página no muestra el email en claro');
+    $dump = json_encode([
+        Database::getInstance()->fetchAll('SELECT * FROM admin_audit_log'),
+        Database::getInstance()->fetchAll('SELECT * FROM suppression_events'),
+    ]);
+    ok(!str_contains($dump, 'ferreteria'), 'ni auditoría ni eventos guardan el email');
+});
+
+test('Panel: exportación CSV con huellas, sin emails y sin fórmulas', function () {
+    reset_env();
+    admin_login();
+    Suppression::add(EmailHash::of('a@x.com.py'), 'digamelo', 'link', '=HYPERLINK("x")');
+    Suppression::add(EmailHash::of('b@x.com.py'), 'virusyry', 'one_click', 'c2');
+    $csrf = Csrf::sessionToken();
+    $csv = admin_request('bajas', 'controllers/export.php', 'POST', ['_csrf' => $csrf])['body'];
+    contains(EmailHash::of('a@x.com.py'), $csv);
+    contains("\"'=HYPERLINK", $csv);
+    ok(!str_contains($csv, '@x.com.py'), 'sin emails');
+    $filtered = admin_request('bajas', 'controllers/export.php', 'POST', ['_csrf' => $csrf, 'brand' => 'virusyry'])['body'];
+    ok(!str_contains($filtered, EmailHash::of('a@x.com.py')) && str_contains($filtered, EmailHash::of('b@x.com.py')), 'filtro por marca');
+    $events = admin_request('eventos', 'controllers/export.php', 'POST', ['_csrf' => $csrf])['body'];
+    contains('fecha_utc', $events);
+});
+
+test('Panel: cambiar la contraseña exige TOTP y cierra las demás sesiones', function () {
+    reset_env();
+    $secret = admin_login();
+    $csrf = Csrf::sessionToken();
+    $other = $_SESSION; // otra sesión abierta con la clave anterior
+    admin_request('perfil', 'controllers/password.php', 'POST', ['_csrf' => $csrf, 'current' => TEST_ADMIN_PASSWORD, 'new' => 'otra-clave-muy-larga-456', 'repeat' => 'otra-clave-muy-larga-456', 'code' => '000000']);
+    ok(password_verify(TEST_ADMIN_PASSWORD, Database::getInstance()->fetchColumn('SELECT password_hash FROM admin_users')), 'sin TOTP no cambia');
+    $code = Totp::code($secret, intdiv(time(), 30) + 1);
+    admin_request('perfil', 'controllers/password.php', 'POST', ['_csrf' => $csrf, 'current' => TEST_ADMIN_PASSWORD, 'new' => 'otra-clave-muy-larga-456', 'repeat' => 'otra-clave-muy-larga-456', 'code' => $code]);
+    ok(password_verify('otra-clave-muy-larga-456', Database::getInstance()->fetchColumn('SELECT password_hash FROM admin_users')), 'cambiada');
+    eq(200, admin_request('perfil', 'controllers/index.php')['status'], 'esta sesión sigue');
+    $_SESSION = $other;
+    eq('/admin/login', admin_request('perfil', 'controllers/index.php')['json']['location'] ?? null, 'la otra sesión se cierra');
+});
+
+test('Panel: la sesión caduca por inactividad', function () {
+    reset_env();
+    admin_login();
+    $_SESSION['last_seen'] = time() - 7201;
+    eq('/admin/login', admin_request('resumen', 'controllers/index.php')['json']['location'] ?? null);
+});
+
 // =============================================================== Ejecutar
 // La salida se imprime al final: en CLI, imprimir antes impediría fijar
 // los códigos de respuesta HTTP que comprueban los tests.

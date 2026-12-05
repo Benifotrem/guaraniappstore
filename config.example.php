@@ -93,9 +93,14 @@ return [
         // Caducidad de los enlaces de baja en días (0 = no caducan; recomendado).
         'unsubscribe_token_ttl_days' => 0,
 
+        // Cifrado (AES-256-GCM) de los secretos TOTP del 2FA en la base de datos.
+        // Cambiarla obliga a reactivar el 2FA de todos los administradores.
+        'totp_key'              => 'CAMBIAR_64_HEX',
+
         // Sesión del panel
         'session_name'     => 'gas_admin',
         'session_lifetime' => 7200,   // segundos de inactividad
+        'session_absolute' => 43200,  // duración máxima de una sesión (12 h)
 
         // Fuerza bruta del panel
         'login_max_attempts' => 5,     // por usuario antes de bloquear
@@ -247,6 +252,27 @@ return [
         'events_retention_days'=> 730,   // suppression_events
         'cron_retention_days'  => 90,    // cron_runs
         'file_retention_days'  => 90,    // logs/*.log
+        'audit_retention_days' => 730,   // admin_audit_log
+    ],
+
+    // ----------------------------------------------------------------------
+    // Módulo futuro "Captación Meta" (robot externo; ver docs/api-captacion-meta.md).
+    // Para activarlo: crear includes/modules/captacion_meta/ y añadir
+    // 'captacion_meta' a admin.modules.
+    // ----------------------------------------------------------------------
+    'captacion_meta' => [
+        'base_url' => '',   // https://… del robot, sin barra final
+        'token'    => '',   // token Bearer que acepta el robot
+        'timeout'  => 10,   // segundos
+        // Sectores (slug => etiqueta). Lista inicial ampliable: el robot debe
+        // usar los mismos slugs. Para añadir uno, se añade aquí y en el robot.
+        'sectors'  => [
+            'odontologia'           => 'Odontología',
+            'salud'                 => 'Clínicas y consultorios de salud',
+            'talleres_mecanicos'    => 'Talleres mecánicos',
+            'barberias_peluquerias' => 'Barberías y peluquerías',
+            'comercios_servicios'   => 'Comercios y servicios',
+        ],
     ],
 
     // ----------------------------------------------------------------------
