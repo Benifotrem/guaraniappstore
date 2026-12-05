@@ -137,7 +137,6 @@ return [
         // global    → una baja de cualquier marca excluye de TODAS las marcas
         //             de la EAS y de las sociedades del grupo (recomendado).
         // per_brand → la baja solo excluye de la marca del enlace.
-        //             (Las quejas de spam y rebotes siempre son globales.)
         'mode' => 'global',
     ],
 
