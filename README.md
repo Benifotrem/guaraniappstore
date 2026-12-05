@@ -217,7 +217,7 @@ Todo el correo que envía el sitio sale por **SMTP autenticado** desde `avisos@t
 ```
 
 - teinforma.pro ya tiene SPF, DKIM y DMARC de Hostinger.
-- El SPF de guaraniappstore.com **no cambia** (`v=spf1 include:_spf.google.com include:_spf.mail.hostinger.com ~all`). Ya no se usa Brevo, así que su `include` no hace falta.
+- El SPF de guaraniappstore.com **no cambia** (`v=spf1 include:_spf.google.com include:_spf.mail.hostinger.com ~all`).
 - Con `enabled => false` no se envía nada, pero las bajas se registran igual.
 
 ### Buzón de bajas (`baja@`)
@@ -463,5 +463,5 @@ Usan SQLite en memoria: no necesitan MySQL, red ni `config.php`, y no envían co
 - **Lista de exclusión:** solo huellas HMAC-SHA256 con pepper. El panel y los CSV no muestran emails.
 - **CSP:** sin `unsafe-inline`, con nonce para los scripts. También se envían HSTS, `X-Frame-Options: DENY`, `nosniff` y `Referrer-Policy`. Las páginas de baja y del panel se sirven con `no-store` y `noindex`.
 - **Correo:** solo SMTP autenticado con TLS y certificado verificado; nunca `mail()`.
-- **Historial de git:** contiene un token de Telegram de la web anterior, ya revocado. No sirve, pero no se debe reutilizar nada de ese historial.
+- **Historial de git:** contiene una credencial de la web anterior, ya revocada. No sirve, pero no se debe reutilizar nada de ese historial.
 - **Textos legales:** citan solo los artículos que indicó la empresa (Ley 4868/2013, Decreto 1165/2014, Ley 7593/2025). Debe revisarlos un abogado.
