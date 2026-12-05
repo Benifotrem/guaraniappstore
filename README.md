@@ -65,7 +65,7 @@ guaraniappstore/
 ## 2. Requisitos
 
 - PHP **8.1 o superior** con las extensiones `pdo_mysql`, `openssl` y `mbstring`.
-- Extensión **`imap`** de PHP, solo para el buzón de bajas (§8). PHP 8.4 la sacó del núcleo: comprobá en hPanel si está disponible para tu versión.
+- Extensión **`imap`** de PHP, para el buzón de bajas (§8). En Hostinger está comprobada con PHP 8.2 y la extensión activada. PHP 8.4 la sacó del núcleo: si cambiás de versión, comprobá antes que siga disponible.
 - MySQL 5.7+ o MariaDB 10.3+.
 - Acceso SSH (para la migración, los administradores y las pruebas).
 - Para los tests en local: `pdo_sqlite`.
@@ -248,7 +248,7 @@ Cada 10 minutos el script revisa los mensajes dirigidos a baja@ y los que traen 
 - Mueve el mensaje a la etiqueta **"Bajas procesadas"**, que se crea sola si no existe.
 - Un mismo mensaje no se procesa dos veces: se identifica por su `Message-ID`.
 
-> El adaptador IMAP no se pudo probar contra Gmail en el entorno de desarrollo; la lógica de cada mensaje (`MailboxProcessor`) sí está cubierta por los tests. Hacé la prueba de §13 después de activarlo. Si Hostinger no ofrece la extensión `imap`, la alternativa es leer el buzón con la API de Gmail.
+> El adaptador IMAP no se pudo probar contra Gmail en el entorno de desarrollo; la lógica de cada mensaje (`MailboxProcessor`) sí está cubierta por los tests. Hacé la prueba de §13 contra el buzón real de admin@ después de activarlo.
 
 ## 9. Centro de bajas
 

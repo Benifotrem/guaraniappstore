@@ -26,7 +26,7 @@ if (!Config::get('imap.enabled')) {
 $run->start();
 
 if (!function_exists('imap_open')) {
-    $run->finish('error', 0, 1, 'La extensión IMAP de PHP no está disponible. Actívala en hPanel → PHP → Extensiones (o usa la alternativa con la API de Gmail).');
+    $run->finish('error', 0, 1, 'La extensión IMAP de PHP no está disponible. Actívala en hPanel → PHP → Extensiones (comprobada con PHP 8.2).');
     exit(1);
 }
 
