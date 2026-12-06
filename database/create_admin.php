@@ -113,13 +113,18 @@ function ask(string $prompt): string
 function askHidden(string $prompt): string
 {
     fwrite(STDOUT, $prompt);
-    $tty = DIRECTORY_SEPARATOR === '/' && function_exists('posix_isatty') && posix_isatty(STDIN);
+    // stty oculta lo que se escribe. Si el hosting desactiva shell_exec y
+    // system, se avisa y se lee igualmente (visible en pantalla).
+    $run = function_exists('shell_exec') ? 'shell_exec' : (function_exists('system') ? 'system' : null);
+    $tty = DIRECTORY_SEPARATOR === '/' && $run !== null && (!function_exists('posix_isatty') || posix_isatty(STDIN));
     if ($tty) {
-        shell_exec('stty -echo');
+        @$run('stty -echo');
+    } elseif (!function_exists('posix_isatty') || posix_isatty(STDIN)) {
+        fwrite(STDOUT, '(aviso: no se puede ocultar lo que escribís) ');
     }
     $line = fgets(STDIN);
     if ($tty) {
-        shell_exec('stty echo');
+        @$run('stty echo');
         fwrite(STDOUT, PHP_EOL);
     }
     return $line === false ? '' : rtrim($line, "\r\n");

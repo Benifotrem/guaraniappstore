@@ -3,13 +3,15 @@
  * Crea config.php en la raíz del repositorio a partir de config.example.php,
  * con todos los secretos generados al azar. No muestra ningún secreto.
  *
- *   php database/create_config.php [RAÍZ_DEL_REPOSITORIO]
+ *   php database/create_config.php [RAÍZ_DEL_REPOSITORIO] [PLANTILLA]
  *
  * - Si config.php ya existe, no hace nada.
  * - Si existe la configuración de la web anterior (public_html/config.php con
  *   define('DB_...')), copia de ella los datos de la base de datos.
- * - Si la plantilla aún no está en la carpeta (antes de cambiar de rama), la
- *   lee de la rama origin/claude/awesome-hypatia-53tblu.
+ * - Plantilla: la indicada como segundo argumento o, si no, config.example.php
+ *   de la raíz. Antes de cambiar de rama, se extrae con
+ *   git show origin/RAMA:config.example.php > /ruta/plantilla.php
+ * - No usa shell_exec ni funciones que el hosting suele desactivar.
  * - Las contraseñas de correo (mail.password, imap.app_password) se completan
  *   después a mano, directamente en el servidor.
  */
@@ -17,18 +19,18 @@ if (PHP_SAPI !== 'cli') {
     http_response_code(403);
     exit;
 }
+ini_set('display_errors', '1');
+error_reporting(E_ALL);
 $root = rtrim($argv[1] ?? dirname(__DIR__), '/');
 $target = $root . '/config.php';
 if (file_exists($target)) {
     exit("Ya existe {$target}: no lo toco.\n");
 }
 
-$tpl = is_file($root . '/config.example.php') ? (string) file_get_contents($root . '/config.example.php') : '';
+$template = $argv[2] ?? ($root . '/config.example.php');
+$tpl = is_file($template) ? (string) file_get_contents($template) : '';
 if (!str_contains($tpl, 'CAMBIAR_64_HEX')) {
-    $tpl = (string) shell_exec('cd ' . escapeshellarg($root) . ' && git show origin/claude/awesome-hypatia-53tblu:config.example.php 2>/dev/null');
-}
-if (!str_contains($tpl, 'CAMBIAR_64_HEX')) {
-    exit("No encontré la plantilla config.example.php.\n");
+    exit("No encontré la plantilla ({$template}).\n");
 }
 
 // Datos de la base de datos de la web anterior, si existen.
