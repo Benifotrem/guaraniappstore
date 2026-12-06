@@ -35,11 +35,13 @@ switch ($cmd) {
         if (!preg_match('/^[A-Za-z0-9_.\-]{3,50}$/', $username)) {
             fail('Usuario no válido.');
         }
+        $db = Database::reconnect();
         if ($db->fetchColumn('SELECT 1 FROM admin_users WHERE username = ?', [$username])) {
             fail("Ya existe el usuario {$username}.");
         }
         $hash = AdminAuth::hashPassword(askNewPassword($username));
         $now = gmdate('Y-m-d H:i:s');
+        $db = Database::reconnect();
         $db->execute(
             'INSERT INTO admin_users (username, password_hash, totp_enabled, password_changed_at, created_at, updated_at) VALUES (?, ?, 0, ?, ?, ?)',
             [$username, $hash, $now, $now, $now]
@@ -59,10 +61,11 @@ switch ($cmd) {
 
     case '--reset-password':
         $user = findUser($db, $target);
+        $hash = AdminAuth::hashPassword(askNewPassword($user['username']));
         $now = gmdate('Y-m-d H:i:s');
-        $db->execute(
+        Database::reconnect()->execute(
             'UPDATE admin_users SET password_hash = ?, password_changed_at = ?, failed_attempts = 0, locked_until = NULL, updated_at = ? WHERE id = ?',
-            [AdminAuth::hashPassword(askNewPassword($user['username'])), $now, $now, $user['id']]
+            [$hash, $now, $now, $user['id']]
         );
         auditCli($db, (int) $user['id'], 'password_changed');
         out('Contraseña cambiada. Las sesiones abiertas de esa cuenta se cerraron.');
@@ -176,7 +179,8 @@ function enrollTotp(Database $db, int $id, string $username): void
     for ($i = 0; $i < 3; $i++) {
         $step = Totp::verify($secret, ask('Código de 6 dígitos que muestra la app: '));
         if ($step !== null) {
-            $db->execute(
+            // Conexión nueva: el hosting cierra las inactivas mientras se configura la app.
+            Database::reconnect()->execute(
                 'UPDATE admin_users SET totp_secret = ?, totp_enabled = 1, totp_last_step = ?, failed_attempts = 0, locked_until = NULL, updated_at = ? WHERE id = ?',
                 [Totp::encrypt($secret), $step, gmdate('Y-m-d H:i:s'), $id]
             );
@@ -189,7 +193,7 @@ function enrollTotp(Database $db, int $id, string $username): void
 
 function auditCli(Database $db, int $id, string $action): void
 {
-    $db->execute(
+    Database::getInstance()->execute(
         'INSERT INTO admin_audit_log (admin_user_id, action, detail, ip_hash, created_at) VALUES (?, ?, ?, NULL, ?)',
         [$id, $action, 'desde la consola (SSH)', gmdate('Y-m-d H:i:s')]
     );
