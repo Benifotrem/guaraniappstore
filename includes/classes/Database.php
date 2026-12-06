@@ -33,6 +33,12 @@ final class Database
         return self::$instance ??= new self();
     }
 
+    /** Abre una conexión nueva (p. ej. tras una espera larga: el hosting cierra las inactivas). */
+    public static function reconnect(): self
+    {
+        return self::$instance = new self();
+    }
+
     /** Permite inyectar otra conexión (tests con SQLite). */
     public static function setConnection(PDO $pdo): void
     {

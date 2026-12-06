@@ -113,6 +113,10 @@ if ($toBackup || $views || $routines) {
 }
 
 // ----------------------------------------------------- 2. Administradores
+// Conexión nueva: mientras se hacía la copia o se esperaba la confirmación,
+// el hosting puede haber cerrado la anterior por inactividad.
+$db  = Database::reconnect();
+$pdo = $db->pdo();
 $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
 try {
     if ($legacyAdmins) {
