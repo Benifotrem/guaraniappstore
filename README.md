@@ -90,10 +90,10 @@ cd ~/domains/guaraniappstore.com
 ```
 
 ```bash
-cp config.example.php config.php && chmod 600 config.php
+php database/create_config.php
 ```
 
-Editá `config.php` (§4). Después, migrá la base de datos (§5), creá el administrador (§6) y añadí las tareas cron (§7).
+Crea `config.php` con permisos 600 y todos los secretos generados al azar, sin mostrar ninguno. Si encuentra la configuración de la web anterior (`public_html/config.php`), copia de ella los datos de la base de datos. Después completá a mano en `config.php` las contraseñas de correo (§8) y revisá el resto (§4). Después, migrá la base de datos (§5), creá el administrador (§6) y añadí las tareas cron (§7).
 
 **Actualizaciones:**
 
