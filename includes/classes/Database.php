@@ -1,115 +1,108 @@
 <?php
 /**
- * Clase Database - Gestión de conexión a MySQL
+ * Conexión PDO a MySQL (singleton) con consultas preparadas.
+ * Los errores se registran SIN parámetros (pueden contener datos personales).
  */
+final class Database
+{
+    private static ?Database $instance = null;
+    private PDO $pdo;
 
-class Database {
-    private static $instance = null;
-    private $conn;
-
-    private function __construct() {
-        try {
-            $dsn = "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET;
-            $options = [
-                \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
-                \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC,
-                \PDO::ATTR_EMULATE_PREPARES => false,
-                \PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4"
-            ];
-
-            $this->conn = new \PDO($dsn, DB_USER, DB_PASS, $options);
-        } catch (\PDOException $e) {
-            error_log("Database connection error: " . $e->getMessage());
-            die("Error de conexión a la base de datos. Por favor, contacte al administrador.");
+    private function __construct(?PDO $pdo = null)
+    {
+        if ($pdo !== null) {
+            $this->pdo = $pdo;
+            return;
         }
+        $dsn = sprintf(
+            'mysql:host=%s;dbname=%s;charset=%s',
+            Config::get('db.host', 'localhost'),
+            Config::get('db.name', ''),
+            Config::get('db.charset', 'utf8mb4')
+        );
+        $this->pdo = new PDO($dsn, (string) Config::get('db.user', ''), (string) Config::get('db.pass', ''), [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   => false,
+        ]);
+        $this->pdo->exec("SET NAMES utf8mb4, time_zone = '+00:00'");
     }
 
-    public static function getInstance() {
-        if (self::$instance === null) {
-            self::$instance = new self();
-        }
-        return self::$instance;
+    public static function getInstance(): self
+    {
+        return self::$instance ??= new self();
     }
 
-    public static function reconnect() {
-        self::$instance = null;
-        return self::getInstance();
+    /** Abre una conexión nueva (p. ej. tras una espera larga: el hosting cierra las inactivas). */
+    public static function reconnect(): self
+    {
+        return self::$instance = new self();
     }
 
-    public function getConnection() {
-        return $this->conn;
+    /** Permite inyectar otra conexión (tests con SQLite). */
+    public static function setConnection(PDO $pdo): void
+    {
+        self::$instance = new self($pdo);
     }
 
-    public function query($sql, $params = []) {
+    public function pdo(): PDO
+    {
+        return $this->pdo;
+    }
+
+    public function driver(): string
+    {
+        return (string) $this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+    }
+
+    public function query(string $sql, array $params = []): PDOStatement
+    {
         try {
-            $stmt = $this->conn->prepare($sql);
+            $stmt = $this->pdo->prepare($sql);
             $stmt->execute($params);
             return $stmt;
-        } catch (\PDOException $e) {
-            error_log("Database query error: " . $e->getMessage() . " | SQL: " . $sql);
+        } catch (PDOException $e) {
+            Logger::error('db.query_failed', ['code' => $e->getCode(), 'sql' => substr(preg_replace('/\s+/', ' ', $sql), 0, 200)]);
             throw $e;
         }
     }
 
-    public function fetchAll($sql, $params = []) {
-        $stmt = $this->query($sql, $params);
-        return $stmt->fetchAll();
+    public function fetchAll(string $sql, array $params = []): array
+    {
+        return $this->query($sql, $params)->fetchAll();
     }
 
-    public function fetchOne($sql, $params = []) {
-        $stmt = $this->query($sql, $params);
-        return $stmt->fetch();
+    public function fetchOne(string $sql, array $params = []): ?array
+    {
+        $row = $this->query($sql, $params)->fetch();
+        return $row === false ? null : $row;
     }
 
-    public function fetchColumn($sql, $params = []) {
-        $stmt = $this->query($sql, $params);
-        return $stmt->fetchColumn();
+    public function fetchColumn(string $sql, array $params = []): mixed
+    {
+        return $this->query($sql, $params)->fetchColumn();
     }
 
-    public function insert($table, $data) {
-        $fields = array_keys($data);
-        $values = array_values($data);
-        $placeholders = array_fill(0, count($fields), '?');
-
-        $sql = "INSERT INTO `{$table}` (`" . implode('`, `', $fields) . "`)
-                VALUES (" . implode(', ', $placeholders) . ")";
-
-        $this->query($sql, $values);
-        return $this->conn->lastInsertId();
+    public function execute(string $sql, array $params = []): int
+    {
+        return $this->query($sql, $params)->rowCount();
     }
 
-    public function update($table, $data, $where, $whereParams = []) {
-        $setParts = [];
-        $values = [];
+    public function lastInsertId(): string
+    {
+        return $this->pdo->lastInsertId();
+    }
 
-        foreach ($data as $field => $value) {
-            $setParts[] = "`{$field}` = ?";
-            $values[] = $value;
+    public function transaction(callable $fn): mixed
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $result = $fn($this);
+            $this->pdo->commit();
+            return $result;
+        } catch (Throwable $e) {
+            $this->pdo->rollBack();
+            throw $e;
         }
-
-        $values = array_merge($values, $whereParams);
-
-        $sql = "UPDATE `{$table}` SET " . implode(', ', $setParts) . " WHERE {$where}";
-
-        $stmt = $this->query($sql, $values);
-        return $stmt->rowCount();
-    }
-
-    public function delete($table, $where, $whereParams = []) {
-        $sql = "DELETE FROM `{$table}` WHERE {$where}";
-        $stmt = $this->query($sql, $whereParams);
-        return $stmt->rowCount();
-    }
-
-    public function beginTransaction() {
-        return $this->conn->beginTransaction();
-    }
-
-    public function commit() {
-        return $this->conn->commit();
-    }
-
-    public function rollBack() {
-        return $this->conn->rollBack();
     }
 }
