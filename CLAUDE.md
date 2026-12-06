@@ -2,6 +2,11 @@
 
 Sitio corporativo de GUARANI APP STORE E.A.S. UNIPERSONAL, escaparate de sus marcas y centro de bajas común a todas ellas. PHP 8.1+, MySQL y Hostinger compartido.
 
+## Forma de trabajar con el usuario
+
+- **Una sola instrucción por mensaje.** Nunca se le da al usuario más de un paso a la vez: se espera su reporte antes de dar el siguiente. Esto vale para comandos, pasos en paneles web (Google, hPanel) y cualquier otra acción que deba hacer él.
+- No se generan informes ni archivos que no haya pedido.
+
 ## Regla principal: no inventar nada
 
 - **Ningún texto público puede afirmar algo que no venga de una fuente verificable.** Se prohíben las funcionalidades, el público objetivo, los precios, los plazos, las cláusulas legales, las ubicaciones de proveedores, los datos societarios y los textos de marketing que no estén respaldados.
