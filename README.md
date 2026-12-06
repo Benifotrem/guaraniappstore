@@ -41,7 +41,7 @@ guaraniappstore/
 ├── .htaccess               Deniega todo si la raíz quedara publicada por error
 ├── public_html/            Document root
 │   ├── index.php           Front controller (todas las rutas)
-│   ├── .htaccess           HTTPS, cabeceras de seguridad y paso de Authorization
+│   ├── .htaccess           HTTPS, cabeceras de seguridad, lista blanca de estáticos y paso de Authorization
 │   └── assets/             CSS, JS e imágenes
 ├── includes/
 │   ├── bootstrap.php       Arranque común (web y CLI)
@@ -54,6 +54,7 @@ guaraniappstore/
 ├── database/
 │   ├── schema.sql          Esquema (idempotente)
 │   ├── migrate.php         Migración desde la web anterior, con copia de seguridad
+│   ├── create_config.php   Genera config.php con secretos aleatorios (SSH)
 │   └── create_admin.php    Alta y mantenimiento de administradores (SSH)
 ├── cron/
 │   ├── imap_bajas.php      Buzón de bajas, cada 10 minutos
@@ -180,7 +181,7 @@ En hPanel → Avanzado → Tareas Cron. Comprobá la ruta de PHP con `which php`
 
 | Frecuencia | Comando |
 |---|---|
-| Cada 10 minutos: `0,10,20,30,40,50 * * * *` | `/usr/bin/php /home/USUARIO/domains/guaraniappstore.com/cron/imap_bajas.php` |
+| Cada 10 minutos: `*/10 * * * *` | `/usr/bin/php /home/USUARIO/domains/guaraniappstore.com/cron/imap_bajas.php` |
 | Diaria: `15 4 * * *` | `/usr/bin/php /home/USUARIO/domains/guaraniappstore.com/cron/limpieza.php` |
 
 - **`imap_bajas.php`** procesa el buzón de bajas (§8). No hace nada mientras `imap.enabled` sea `false`. Usa un bloqueo de archivo para que dos ejecuciones no se solapen.
@@ -463,6 +464,7 @@ Usan SQLite en memoria: no necesitan MySQL, red ni `config.php`, y no envían co
 - **Registros:** nunca se registran cuerpos de petición, emails ni tokens. `Logger` los redacta y la IP se guarda seudonimizada (HMAC).
 - **Lista de exclusión:** solo huellas HMAC-SHA256 con pepper. El panel y los CSV no muestran emails.
 - **CSP:** sin `unsafe-inline`, con nonce para los scripts. También se envían HSTS, `X-Frame-Options: DENY`, `nosniff` y `Referrer-Policy`. Las páginas de baja y del panel se sirven con `no-store` y `noindex`.
+- **Archivos servidos:** `public_html/.htaccess` solo entrega estáticos de una lista blanca (CSS, JS, imágenes, fuentes, `robots.txt`, `sitemap.xml`). Cualquier otro archivo que exista, como copias `.backup`, devuelve 403; el resto pasa por el front controller.
 - **Correo:** solo SMTP autenticado con TLS y certificado verificado; nunca `mail()`.
 - **Historial de git:** contiene una credencial de la web anterior, ya revocada. No sirve, pero no se debe reutilizar nada de ese historial.
 - **Textos legales:** citan solo los artículos que indicó la empresa (Ley 4868/2013, Decreto 1165/2014, Ley 7593/2025). Debe revisarlos un abogado.
