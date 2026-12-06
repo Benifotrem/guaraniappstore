@@ -27,6 +27,15 @@ DirectoryIndex index.php
     RewriteCond %{REQUEST_URI} !^/index\.php$
     RewriteRule \.php$ - [F,L]
 
+    # Lista blanca: de los archivos que existen en public_html solo se sirven
+    # tal cual los estáticos conocidos. Cualquier otro (copias .backup/.bak,
+    # .sql, .log, .txt, .zip, restos de despliegues…) responde 403.
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteCond %{REQUEST_URI} !^/index\.php$
+    RewriteCond %{REQUEST_URI} !^/(robots\.txt|sitemap\.xml|favicon\.ico)$ [NC]
+    RewriteCond %{REQUEST_URI} !\.(css|js|png|jpe?g|gif|svg|webp|avif|ico|woff2?)$ [NC]
+    RewriteRule ^ - [F,L]
+
     # Todo lo que no sea un archivo estático existente va al front controller
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [QSA,L]
