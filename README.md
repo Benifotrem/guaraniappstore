@@ -29,6 +29,7 @@ PHP 8.1+ sin Composer, MySQL/MariaDB y hosting compartido de Hostinger. Las regl
 13. [Verificación después de desplegar](#13-verificación-después-de-desplegar)
 14. [Tests](#14-tests)
 15. [Seguridad y privacidad](#15-seguridad-y-privacidad)
+16. [Pendientes tras el despliegue del 06/12/2026](#16-pendientes-tras-el-despliegue-del-06122026)
 
 ---
 
@@ -465,3 +466,17 @@ Usan SQLite en memoria: no necesitan MySQL, red ni `config.php`, y no envían co
 - **Correo:** solo SMTP autenticado con TLS y certificado verificado; nunca `mail()`.
 - **Historial de git:** contiene una credencial de la web anterior, ya revocada. No sirve, pero no se debe reutilizar nada de ese historial.
 - **Textos legales:** citan solo los artículos que indicó la empresa (Ley 4868/2013, Decreto 1165/2014, Ley 7593/2025). Debe revisarlos un abogado.
+
+## 16. Pendientes tras el despliegue del 06/12/2026
+
+El sitio nuevo se desplegó en producción el 06/12/2026. Quedan estas tareas, para hacer **dentro de unos días**, cuando se confirme que todo funciona:
+
+- [ ] **Copias de seguridad con datos personales y secretos antiguos.** Descargarlas a un lugar seguro y borrarlas del servidor:
+  - `~/domains/guaraniappstore.com/backups/pre-migracion-*.sql.gz`: tablas de la web antigua, con emails en claro de los antiguos suscriptores.
+  - `~/backups-guarani/web-*.tar.gz`: copia completa de la carpeta antigua, con el `.env` y las configuraciones viejas.
+  - `~/backups-guarani/db-Central-*.sql.gz`: volcado completo de la base `u489458217_Central` anterior a la migración.
+  - `~/backups-guarani/config.php.backup` e `index.php.backup`: los sacamos de `public_html` porque se podían descargar.
+- [ ] **Stash de git del servidor.** Guarda los cambios locales de la web antigua (`git stash list`). Cuando ya no hagan falta: `git stash clear`.
+- [ ] **Cuenta `admin` del panel.** No tiene 2FA, así que no puede entrar. Activárselo (`php database/create_admin.php --reset-2fa admin`) si se va a usar.
+- [ ] **Clave de Brevo** del `.env` antiguo. Revocarla en el panel de Brevo, después de comprobar que no la usa la aplicación de autodiagnóstico.
+- [ ] **Subdominio `virusyry`.** `public_html/virusyry/` solo contiene la página por defecto de Hostinger. Decidir si se mantiene.
