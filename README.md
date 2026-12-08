@@ -2,7 +2,7 @@
 
 Sitio corporativo de **GUARANI APP STORE E.A.S. UNIPERSONAL** (RUC 80148826-5). Hace tres cosas:
 
-1. Presenta la empresa y sus marcas: **Dígamelo** (digamelo.pro) y **ViruSyry** (virusyry.pro). Poivy Network está en la configuración, desactivada hasta que se constituya.
+1. Presenta la empresa y sus marcas: **Dígamelo** (digamelo.pro), **ViruSyry** (virusyry.pro) y **AutoDiagnosis** (autodiagnosis.pro). Poivy Network está en `includes/brands.php`, desactivada hasta que se constituya.
 2. Es el **centro de bajas común** a todas las marcas: enlace de baja, baja de un clic (RFC 8058), buzón `baja@` y una API para el worker de campañas.
 3. Publica los textos legales: aviso legal, política de privacidad y política de comunicaciones.
 
@@ -42,9 +42,10 @@ guaraniappstore/
 ├── public_html/            Document root
 │   ├── index.php           Front controller (todas las rutas)
 │   ├── .htaccess           HTTPS, cabeceras de seguridad, lista blanca de estáticos y paso de Authorization
-│   └── assets/             CSS, JS e imágenes
+│   └── assets/             CSS, JS e imágenes (capturas de las marcas en img/marcas/{marca}/)
 ├── includes/
 │   ├── bootstrap.php       Arranque común (web y CLI)
+│   ├── brands.php          Fichas de las marcas (textos tomados de su README)
 │   ├── routes.php          Mapa de rutas
 │   ├── classes/            Clases (autocarga por nombre)
 │   ├── controllers/        Controladores del sitio, de las bajas, de la API y del acceso al panel
@@ -122,7 +123,7 @@ php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"
 | `security` | `unsubscribe_token_key`, `email_hash_pepper`, `ip_hash_key`, `totp_key`, sesión del panel y bloqueo por intentos fallidos. |
 | `api` | Tokens Bearer por cliente, IPs permitidas, límites por minuto y tamaño máximo de lote. |
 | `suppression.mode` | `global` (una baja excluye de todas las marcas; recomendado) o `per_brand`. |
-| `brands` | Marcas: nombre, remitente, textos (tomados de los README de cada marca) y si están activas. |
+| `brands` | Opcional. Sobrescribe en este servidor campos de la ficha de una marca (por ejemplo, `'autodiagnosis' => ['active' => false]` para ocultarla). Las fichas están en `includes/brands.php`, en git: nombre, remitente, textos tomados del README de cada marca y si están activas. |
 | `mail` | SMTP autenticado de Hostinger (§8). |
 | `imap` | Buzón de bajas de Google Workspace (§8). |
 | `logs` | Ruta de los registros y días de conservación. |
@@ -343,7 +344,7 @@ Por lotes (hasta `api.batch_max`): `{ "items": [ {…}, {…} ] }`. La respuesta
 
 ## 11. Cabeceras de los emails de campaña
 
-Cada email que envíe el worker en nombre de una marca (desde `digamelo@teinforma.pro` o `virusyry@teinforma.pro`) debe llevar:
+Cada email que envíe el worker en nombre de una marca (desde `digamelo@teinforma.pro`, `virusyry@teinforma.pro` o `autodiagnosis@teinforma.pro`) debe llevar:
 
 - las dos cabeceras de `headers`, tal cual las devuelve la API:
 

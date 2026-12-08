@@ -151,7 +151,8 @@ Devuelve los valores válidos para los filtros, con su etiqueta en español. El 
     ],
     "brands": [
       { "id": "digamelo", "label": "Dígamelo" },
-      { "id": "virusyry", "label": "ViruSyry" }
+      { "id": "virusyry", "label": "ViruSyry" },
+      { "id": "autodiagnosis", "label": "AutoDiagnosis" }
     ],
     "publication_statuses": [
       { "id": "pending_review", "label": "Pendiente de revisión" },
@@ -167,7 +168,7 @@ Devuelve los valores válidos para los filtros, con su etiqueta en español. El 
 
 - `prospect_statuses`, `sources` y `publication_statuses` son los valores fijos de esta versión de la API. Añadir uno es un cambio compatible; quitar o renombrar uno exige la versión `v2`.
 - `sectors`: la lista inicial está fijada en el `config.php` del panel (`captacion_meta.sectors`) y es la del ejemplo. El robot usa **exactamente esos slugs** y puede devolver más si se amplía la lista: para añadir un sector, se añade en los dos lados. Si el robot devuelve un slug que el panel no conoce, el panel muestra la etiqueta del robot.
-- Los `brands` deben coincidir con los slugs de `brands` del `config.php` del panel.
+- Los `brands` deben coincidir con los slugs de las marcas del panel (`includes/brands.php`).
 
 ---
 

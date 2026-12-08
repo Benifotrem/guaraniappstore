@@ -88,3 +88,11 @@ function mask_email(string $email): string
     }
     return mb_substr($email, 0, 1) . '***' . substr($email, $at);
 }
+
+/** Lista en español: "A", "A y B", "A, B y C". */
+function list_es(array $items): string
+{
+    $items = array_values($items);
+    $last = array_pop($items);
+    return $items === [] ? (string) $last : implode(', ', $items) . ' y ' . $last;
+}
