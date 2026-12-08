@@ -90,7 +90,7 @@ $logDays    = (int) Config::get('logs.file_retention_days', 90);
         </div>
         <p>El uso de estos proveedores supone una transferencia internacional de datos.</p>
         <?php if ((string) Config::get('privacy.brand_servers_location', '') !== ''): ?>
-            <p>Los servicios de las marcas <?= e(implode(' y ', array_map(fn($b) => $b['name'], $brands))) ?> se alojan en servidores en <?= e(Config::get('privacy.brand_servers_location')) ?>.</p>
+            <p>Los servicios de las marcas <?= e(list_es(array_column($brands, 'name'))) ?> se alojan en servidores en <?= e(Config::get('privacy.brand_servers_location')) ?>.</p>
         <?php endif; ?>
         <p>
             <strong>Sociedades del grupo.</strong> Los datos podrán comunicarse a sociedades del grupo que presten el servicio

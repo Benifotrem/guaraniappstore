@@ -425,6 +425,21 @@ test('Panel: cambiar la contraseña exige TOTP y cierra las demás sesiones', fu
     eq('/admin/login', admin_request('perfil', 'controllers/index.php')['json']['location'] ?? null, 'la otra sesión se cierra');
 });
 
+test('Marcas: AutoDiagnosis aparece en la portada, tiene página y config.php puede sobrescribir una ficha', function () {
+    reset_env();
+    $r = request('home.php');
+    eq(200, $r['status']);
+    contains('Dígamelo, ViruSyry y AutoDiagnosis', $r['body']);
+    ob_start();
+    run_controller(INCLUDES_PATH . '/controllers/brand.php', ['slug' => 'autodiagnosis']);
+    $html = (string) ob_get_clean();
+    contains('autodiagnosis.pro', $html);
+    reset_env(['brands' => ['autodiagnosis' => ['name' => 'AutoDiagnosis', 'active' => false]]]);
+    ok(!isset(Brands::active()['autodiagnosis']));
+    ok(Brands::exists('autodiagnosis'));
+    reset_env();
+});
+
 test('Panel: la sesión caduca por inactividad', function () {
     reset_env();
     admin_login();

@@ -6,7 +6,7 @@
                 <h1 class="hero-title">Software y servicios informáticos desde Paraguay</h1>
                 <p class="hero-description">
                     Somos Guarani App Store, una empresa paraguaya de software y servicios informáticos.
-                    Desarrollamos y comercializamos <?= e(implode(' y ', array_map(fn($b) => $b['name'], $brands))) ?>.
+                    Desarrollamos y comercializamos <?= e(list_es(array_column($brands, 'name'))) ?>.
                 </p>
                 <div class="hero-buttons">
                     <a href="#marcas" class="btn btn-light btn-lg">Conocé nuestras marcas</a>

@@ -12,7 +12,7 @@ Sitio corporativo de GUARANI APP STORE E.A.S. UNIPERSONAL, escaparate de sus mar
 - **Ningún texto público puede afirmar algo que no venga de una fuente verificable.** Se prohíben las funcionalidades, el público objetivo, los precios, los plazos, las cláusulas legales, las ubicaciones de proveedores, los datos societarios y los textos de marketing que no estén respaldados.
 - **Fuentes válidas, por orden:**
   1. lo que diga el usuario en la conversación;
-  2. el README de cada marca (Dígamelo: `digamelo.pro`; ViruSyry: `virusyry.pro`), que el usuario aporta;
+  2. el README de cada marca (Dígamelo: `digamelo.pro`; ViruSyry: `virusyry.pro`; AutoDiagnosis: `autodiagnosis.pro`), que el usuario aporta;
   3. el comportamiento real del código de este repositorio (por ejemplo, "el GET no da de baja").
 - **Si falta un dato, no se rellena.** Se deja vacío en `config.php`, la vista no lo muestra y se anota en "Datos pendientes" (abajo) para pedírselo al usuario.
 - **Las interpretaciones de leyes (Ley 4868/2013, Decreto 1165/2014, Ley 7593/2025) no se redactan por cuenta propia.** Se cita el artículo que indique el usuario y nada más. El contenido legal debe revisarlo un abogado.
@@ -25,8 +25,9 @@ Sitio corporativo de GUARANI APP STORE E.A.S. UNIPERSONAL, escaparate de sus mar
 
 ## Datos pendientes (pedir al usuario, no inventar)
 
-- Ninguno por ahora. Los datos del objeto social, las ubicaciones de proveedores y los plazos de conservación los aportó el usuario (04/12/2026) y están en `config.example.php`.
+- Los datos del objeto social, las ubicaciones de proveedores y los plazos de conservación los aportó el usuario (04/12/2026) y están en `config.example.php`.
 - No hay proveedor de campañas: no se menciona ninguno en la web.
+- Remitente de las comunicaciones de AutoDiagnosis (`sender` en `includes/brands.php`): vacío hasta que lo indique el usuario.
 
 ## Correo saliente
 
@@ -38,5 +39,6 @@ Sitio corporativo de GUARANI APP STORE E.A.S. UNIPERSONAL, escaparate de sus mar
 - `config.php` va en la raíz y nunca entra en git. La plantilla es `config.example.php`.
 - **Privacidad de los registros:** nunca se registran cuerpos de petición ni emails. `Logger` redacta los emails y los tokens. La lista de exclusión guarda solo el HMAC-SHA256 del email, con el pepper de la configuración.
 - **CSP sin `unsafe-inline`:** no se usan atributos `style=""` ni `<script>` en línea sin nonce.
+- **Marcas:** las fichas públicas están en `includes/brands.php` (en git), con textos tomados solo del README de cada marca. `config.php → brands` solo sobrescribe una ficha entera en un servidor.
 - **Panel modular:** cada módulo es `includes/modules/{id}/module.php` y se activa en `admin.modules`.
 - **Commits** en español, en la rama de trabajo asignada.

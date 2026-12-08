@@ -142,73 +142,11 @@ return [
 
     // ----------------------------------------------------------------------
     // Marcas y sociedades del grupo
-    // Añadir una nueva = añadir una entrada aquí (y su logo si se quiere).
-    // El slug (minúsculas, sin espacios, máx. 32) es el valor que se guarda en la base de datos.
+    // Las fichas públicas están en includes/brands.php (en git). Acá solo se
+    // sobrescribe una marca entera si hace falta en este servidor, con su slug
+    // como clave (por ejemplo, para desactivarla sin tocar el código).
     // ----------------------------------------------------------------------
-    'brands' => [
-        'digamelo' => [
-            'name'     => 'Dígamelo',
-            'type'     => 'brand',            // brand | group_company
-            'active'   => true,               // visible en la web y aceptada en tokens
-            'url'      => 'https://digamelo.pro',
-            'sender'   => 'digamelo@teinforma.pro',
-            'tagline'  => 'Automatización de WhatsApp para profesionales y negocios.',
-            // Fuente: README de Dígamelo
-            'description' => 'Plataforma para automatizar WhatsApp con un Asistente IA que responde a tus clientes usando tu catálogo y tus preguntas frecuentes. Entiende texto, audios, imágenes y PDF, y se conecta por código QR o por la API oficial de Meta (WhatsApp Cloud API).',
-            'audience' => [
-                'Profesionales que dan turnos o citas',
-                'Negocios que atienden a sus clientes por WhatsApp',
-                'Dueños de negocio que quieren gestionar lo esencial desde el celular',
-            ],
-            'features' => [
-                'Asistente IA que responde por WhatsApp con tu catálogo y tus preguntas frecuentes',
-                'Entiende audios, imágenes y PDF',
-                'Conexión por código QR o por la API oficial de Meta',
-                'Turnos: el asistente consulta horarios reales, reserva, reprograma o anula por WhatsApp',
-                'Invitación de calendario (.ics) para el negocio y el cliente al confirmar un turno',
-                'Pausa del bot por contacto para responder vos mismo desde tu WhatsApp',
-                'Historial de conversaciones y catálogo con importación desde CSV o Excel',
-                'Avisos de reservas e informes desde Telegram',
-            ],
-        ],
-        'virusyry' => [
-            'name'     => 'ViruSyry',
-            'type'     => 'brand',
-            'active'   => true,
-            'url'      => 'https://virusyry.pro',
-            'sender'   => 'virusyry@teinforma.pro',
-            'tagline'  => 'Automatización de la gestión tributaria para estudios contables y pymes de Paraguay.',
-            // Fuente: README de ViruSyry
-            'description' => 'Plataforma que automatiza la gestión tributaria en Paraguay: lee los comprobantes que envían los clientes, verifica el IVA y el RUC, y genera los reportes RG90 para Marangatu, en PDF y en Excel.',
-            'audience' => [
-                'Estudios contables, con su titular y sus colaboradores',
-                'Pymes paraguayas',
-                'Clientes de los estudios (empresas o personas físicas), que envían sus comprobantes por Telegram o WhatsApp',
-            ],
-            'features' => [
-                'Recepción de facturas en foto, PDF o XML por WhatsApp y Telegram',
-                'Lectura de comprobantes con OCR e IA, priorizando los datos legales de SIFEN/Ekuatia',
-                'Facturas electrónicas SIFEN siempre gratuitas e ilimitadas',
-                'Verificación de coherencia del IVA y corrección automática del dígito verificador del RUC',
-                'Reportes RG90 para Marangatu en .txt, PDF y Excel',
-                'Categorización de cada factura para la Renta (IRP/IRE)',
-                'Archivo legal anual con integridad SHA-256 para auditorías de la DNIT',
-                'Colaboradores con acceso solo a los clientes que tienen asignados',
-                'Mini App de Telegram para que el cliente consulte su saldo, su IVA y sus pendientes',
-            ],
-        ],
-        'poivy' => [
-            'name'     => 'Poivy Network',
-            'type'     => 'group_company',    // sociedad participada al 75 %
-            'active'   => false,              // activar cuando esté constituida
-            'url'      => '',
-            'sender'   => '',
-            'tagline'  => '',
-            'description' => '',
-            'audience' => [],
-            'features' => [],
-        ],
-    ],
+    'brands' => [],
 
     // ----------------------------------------------------------------------
     // Correo saliente (SMTP autenticado de Hostinger). Confirmaciones de

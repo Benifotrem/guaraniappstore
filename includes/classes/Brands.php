@@ -1,7 +1,7 @@
 <?php
 /**
- * Registro de marcas y sociedades del grupo (definidas en config.php → brands).
- * Añadir una marca nueva solo requiere una entrada en la configuración.
+ * Registro de marcas y sociedades del grupo. Las fichas están en includes/brands.php;
+ * config.php → brands puede sobrescribir una entrada entera.
  */
 final class Brands
 {
@@ -10,8 +10,10 @@ final class Brands
     /** @return array<string, array> todas las marcas configuradas */
     public static function all(): array
     {
-        $brands = Config::get('brands', []);
-        return is_array($brands) ? $brands : [];
+        static $catalog = null;
+        $catalog ??= require INCLUDES_PATH . '/brands.php';
+        $overrides = Config::get('brands', []);
+        return array_replace($catalog, is_array($overrides) ? $overrides : []);
     }
 
     /** @return array<string, array> marcas activas (visibles y aceptadas en tokens nuevos) */
