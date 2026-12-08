@@ -143,8 +143,8 @@ return [
     // ----------------------------------------------------------------------
     // Marcas y sociedades del grupo
     // Las fichas públicas están en includes/brands.php (en git). Acá solo se
-    // sobrescribe una marca entera si hace falta en este servidor, con su slug
-    // como clave (por ejemplo, para desactivarla sin tocar el código).
+    // sobrescriben campos de una marca en este servidor, con su slug como clave.
+    // Ejemplo: 'autodiagnosis' => ['active' => false] la oculta sin tocar el código.
     // ----------------------------------------------------------------------
     'brands' => [],
 

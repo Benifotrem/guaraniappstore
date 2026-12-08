@@ -434,7 +434,15 @@ test('Marcas: AutoDiagnosis aparece en la portada, tiene página y config.php pu
     run_controller(INCLUDES_PATH . '/controllers/brand.php', ['slug' => 'autodiagnosis']);
     $html = (string) ob_get_clean();
     contains('autodiagnosis.pro', $html);
-    reset_env(['brands' => ['autodiagnosis' => ['name' => 'AutoDiagnosis', 'active' => false]]]);
+    contains('img/marcas/autodiagnosis/inicio.webp', $html);
+    foreach (Brands::all() as $slug => $b) {
+        foreach ($b['screenshots'] ?? [] as $shot) {
+            ok(is_file(PUBLIC_PATH . '/assets/img/marcas/' . $slug . '/' . $shot['file']), "falta la captura {$slug}/{$shot['file']}");
+        }
+    }
+    reset_env(['brands' => ['autodiagnosis' => ['active' => false], 'digamelo' => ['tagline' => 'Otro']]]);
+    eq('Otro', Brands::get('digamelo')['tagline']);
+    ok(!empty(Brands::get('digamelo')['screenshots']));
     ok(!isset(Brands::active()['autodiagnosis']));
     ok(Brands::exists('autodiagnosis'));
     reset_env();

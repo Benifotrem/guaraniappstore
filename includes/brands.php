@@ -4,7 +4,7 @@
  * Añadir una marca = añadir una entrada aquí. El slug (minúsculas, sin espacios,
  * máx. 32) es el valor que se guarda en la base de datos y la ruta de su página.
  * Cada texto debe salir del README de la marca: no se inventa nada.
- * config.php → brands puede sobrescribir una entrada entera en un servidor.
+ * config.php → brands puede sobrescribir campos de una ficha en un servidor.
  */
 return [
     'digamelo' => [
@@ -30,6 +30,11 @@ return [
             'Pausa del bot por contacto para responder vos mismo desde tu WhatsApp',
             'Historial de conversaciones y catálogo con importación desde CSV o Excel',
             'Avisos de reservas e informes desde Telegram',
+        ],
+        // Capturas de las páginas públicas de la marca (assets/img/marcas/digamelo/)
+        'screenshots' => [
+            ['file' => 'inicio.webp', 'width' => 1440, 'height' => 900, 'alt' => 'Portada de digamelo.pro con un ejemplo de chat en el que el asistente responde una nota de voz y un PDF'],
+            ['file' => 'pasos.webp', 'width' => 1440, 'height' => 707, 'alt' => 'Sección «Empezá en 4 pasos» de digamelo.pro'],
         ],
     ],
     'virusyry' => [
@@ -57,6 +62,12 @@ return [
             'Colaboradores con acceso solo a los clientes que tienen asignados',
             'Mini App de Telegram para que el cliente consulte su saldo, su IVA y sus pendientes',
         ],
+        // Capturas de las páginas públicas de la marca (assets/img/marcas/virusyry/)
+        'screenshots' => [
+            ['file' => 'inicio.webp', 'width' => 1440, 'height' => 900, 'alt' => 'Portada de virusyry.pro'],
+            ['file' => 'numero.webp', 'width' => 1440, 'height' => 905, 'alt' => 'Sección «Un Solo Número. Todos tus Clientes.» de virusyry.pro'],
+            ['file' => 'panel.webp', 'width' => 1440, 'height' => 801, 'alt' => 'Sección «Tu Panel de Paz Mental» de virusyry.pro con un panel de demostración'],
+        ],
     ],
     'autodiagnosis' => [
         'name'     => 'AutoDiagnosis',
@@ -81,6 +92,12 @@ return [
             'Video-soluciones de reparación según los códigos DTC',
             'Modelos de vehículos del mercado paraguayo',
             'Escáner OBD2 Bluetooth a la venta, con compra por WhatsApp',
+        ],
+        // Capturas de las páginas públicas de la marca (assets/img/marcas/autodiagnosis/)
+        'screenshots' => [
+            ['file' => 'inicio.webp', 'width' => 1440, 'height' => 900, 'alt' => 'Portada de autodiagnosis.pro'],
+            ['file' => 'ecosistema.webp', 'width' => 1280, 'height' => 1039, 'alt' => 'Sección «¿Cómo funciona el Ecosistema AutoDiagnosis?» de autodiagnosis.pro'],
+            ['file' => 'fuentes.webp', 'width' => 1280, 'height' => 584, 'alt' => 'Sección «Datos certificados» de autodiagnosis.pro con sus cuatro fuentes'],
         ],
     ],
     'poivy' => [

@@ -25,6 +25,22 @@
             </div>
         <?php endif; ?>
 
+        <?php if (!empty($brand['screenshots'])): ?>
+            <div class="brand-shots">
+                <?php foreach ($brand['screenshots'] as $i => $shot): ?>
+                    <?php $src = asset('img/marcas/' . $brand['slug'] . '/' . $shot['file']); ?>
+                    <figure class="brand-shot">
+                        <a href="<?= e($src) ?>" target="_blank" rel="noopener">
+                            <img src="<?= e($src) ?>" alt="<?= e($shot['alt'] ?? '') ?>"
+                                 width="<?= (int) ($shot['width'] ?? 0) ?>" height="<?= (int) ($shot['height'] ?? 0) ?>"
+                                 <?= $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?> decoding="async">
+                        </a>
+                        <figcaption><?= e($shot['alt'] ?? '') ?></figcaption>
+                    </figure>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+
         <div class="two-cols">
             <?php if (!empty($brand['features'])): ?>
                 <div class="card">

@@ -38,6 +38,6 @@ Sitio corporativo de GUARANI APP STORE E.A.S. UNIPERSONAL, escaparate de sus mar
 - `config.php` va en la raíz y nunca entra en git. La plantilla es `config.example.php`.
 - **Privacidad de los registros:** nunca se registran cuerpos de petición ni emails. `Logger` redacta los emails y los tokens. La lista de exclusión guarda solo el HMAC-SHA256 del email, con el pepper de la configuración.
 - **CSP sin `unsafe-inline`:** no se usan atributos `style=""` ni `<script>` en línea sin nonce.
-- **Marcas:** las fichas públicas están en `includes/brands.php` (en git), con textos tomados solo del README de cada marca. `config.php → brands` solo sobrescribe una ficha entera en un servidor.
+- **Marcas:** las fichas públicas están en `includes/brands.php` (en git), con textos tomados solo del README de cada marca. `config.php → brands` solo sobrescribe campos de una ficha en un servidor. Las capturas van en `public_html/assets/img/marcas/{slug}/`, solo de páginas públicas y sin datos personales.
 - **Panel modular:** cada módulo es `includes/modules/{id}/module.php` y se activa en `admin.modules`.
 - **Commits** en español, en la rama de trabajo asignada.

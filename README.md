@@ -42,7 +42,7 @@ guaraniappstore/
 ├── public_html/            Document root
 │   ├── index.php           Front controller (todas las rutas)
 │   ├── .htaccess           HTTPS, cabeceras de seguridad, lista blanca de estáticos y paso de Authorization
-│   └── assets/             CSS, JS e imágenes
+│   └── assets/             CSS, JS e imágenes (capturas de las marcas en img/marcas/{marca}/)
 ├── includes/
 │   ├── bootstrap.php       Arranque común (web y CLI)
 │   ├── brands.php          Fichas de las marcas (textos tomados de su README)
@@ -123,7 +123,7 @@ php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"
 | `security` | `unsubscribe_token_key`, `email_hash_pepper`, `ip_hash_key`, `totp_key`, sesión del panel y bloqueo por intentos fallidos. |
 | `api` | Tokens Bearer por cliente, IPs permitidas, límites por minuto y tamaño máximo de lote. |
 | `suppression.mode` | `global` (una baja excluye de todas las marcas; recomendado) o `per_brand`. |
-| `brands` | Opcional. Sobrescribe en este servidor la ficha entera de una marca (por ejemplo, para desactivarla). Las fichas están en `includes/brands.php`, en git: nombre, remitente, textos tomados del README de cada marca y si están activas. |
+| `brands` | Opcional. Sobrescribe en este servidor campos de la ficha de una marca (por ejemplo, `'autodiagnosis' => ['active' => false]` para ocultarla). Las fichas están en `includes/brands.php`, en git: nombre, remitente, textos tomados del README de cada marca y si están activas. |
 | `mail` | SMTP autenticado de Hostinger (§8). |
 | `imap` | Buzón de bajas de Google Workspace (§8). |
 | `logs` | Ruta de los registros y días de conservación. |

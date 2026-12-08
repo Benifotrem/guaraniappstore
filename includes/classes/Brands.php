@@ -1,7 +1,7 @@
 <?php
 /**
  * Registro de marcas y sociedades del grupo. Las fichas están en includes/brands.php;
- * config.php → brands puede sobrescribir una entrada entera.
+ * config.php → brands puede sobrescribir campos de una ficha.
  */
 final class Brands
 {
@@ -12,8 +12,13 @@ final class Brands
     {
         static $catalog = null;
         $catalog ??= require INCLUDES_PATH . '/brands.php';
-        $overrides = Config::get('brands', []);
-        return array_replace($catalog, is_array($overrides) ? $overrides : []);
+        $brands = $catalog;
+        foreach ((array) Config::get('brands', []) as $slug => $fields) {
+            if (is_array($fields)) {
+                $brands[$slug] = array_replace($brands[$slug] ?? [], $fields);
+            }
+        }
+        return $brands;
     }
 
     /** @return array<string, array> marcas activas (visibles y aceptadas en tokens nuevos) */
