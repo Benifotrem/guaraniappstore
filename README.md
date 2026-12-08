@@ -344,7 +344,7 @@ Por lotes (hasta `api.batch_max`): `{ "items": [ {…}, {…} ] }`. La respuesta
 
 ## 11. Cabeceras de los emails de campaña
 
-Cada email que envíe el worker en nombre de una marca (desde `digamelo@teinforma.pro` o `virusyry@teinforma.pro`) debe llevar:
+Cada email que envíe el worker en nombre de una marca (desde `digamelo@teinforma.pro`, `virusyry@teinforma.pro` o `autodiagnosis@teinforma.pro`) debe llevar:
 
 - las dos cabeceras de `headers`, tal cual las devuelve la API:
 

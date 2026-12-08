@@ -27,7 +27,6 @@ Sitio corporativo de GUARANI APP STORE E.A.S. UNIPERSONAL, escaparate de sus mar
 
 - Los datos del objeto social, las ubicaciones de proveedores y los plazos de conservación los aportó el usuario (04/12/2026) y están en `config.example.php`.
 - No hay proveedor de campañas: no se menciona ninguno en la web.
-- Remitente de las comunicaciones de AutoDiagnosis (`sender` en `includes/brands.php`): vacío hasta que lo indique el usuario.
 
 ## Correo saliente
 

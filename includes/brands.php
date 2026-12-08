@@ -63,7 +63,7 @@ return [
         'type'     => 'brand',
         'active'   => true,
         'url'      => 'https://autodiagnosis.pro',
-        'sender'   => '',                 // pendiente: remitente de sus comunicaciones
+        'sender'   => 'autodiagnosis@teinforma.pro',
         'tagline'  => 'Diagnóstico vehicular con IA para el mercado automotriz paraguayo.',
         // Fuente: README de AutoDiagnosis
         'description' => 'Aplicación web en la que describís los síntomas de tu vehículo y recibís un diagnóstico técnico preliminar generado por inteligencia artificial, con costos estimados en guaraníes. Incluye un verificador de seguridad vehicular con consultas oficiales, el historial de vehículos japoneses importados (CAR VX) y video-soluciones de reparación.',
