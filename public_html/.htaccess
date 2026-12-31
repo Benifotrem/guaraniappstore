@@ -1,0 +1,69 @@
+# ==========================================================================
+# GUARANI APP STORE · Apache / LiteSpeed (Hostinger)
+# ==========================================================================
+Options -Indexes -MultiViews
+ServerSignature Off
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Pasar la cabecera Authorization a PHP (token Bearer de la API)
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Forzar HTTPS
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Quitar www
+    RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+    RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+    # Bloquear archivos ocultos, de configuración y cualquier PHP que no sea index.php
+    RewriteRule (^|/)\. - [F,L]
+    RewriteRule ^(config(\.example)?\.php|composer\.(json|lock))$ - [F,L]
+    RewriteCond %{REQUEST_URI} !^/index\.php$
+    RewriteRule \.php$ - [F,L]
+
+    # Lista blanca: de los archivos que existen en public_html solo se sirven
+    # tal cual los estáticos conocidos. Cualquier otro (copias .backup/.bak,
+    # .sql, .log, .txt, .zip, restos de despliegues…) responde 403.
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteCond %{REQUEST_URI} !^/index\.php$
+    RewriteCond %{REQUEST_URI} !^/(robots\.txt|sitemap\.xml|favicon\.ico)$ [NC]
+    RewriteCond %{REQUEST_URI} !\.(css|js|png|jpe?g|gif|svg|webp|avif|ico|woff2?)$ [NC]
+    RewriteRule ^ - [F,L]
+
+    # Todo lo que no sea un archivo estático existente va al front controller
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+# Cabeceras de seguridad. PHP envía las mismas (y la CSP con nonce); "set"
+# sustituye la cabecera de PHP, así que no se duplican. Para añadir
+# includeSubDomains a HSTS, cámbialo aquí y en includes/classes/Http.php.
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "DENY"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), interest-cohort=()"
+    # Los navegadores ignoran HSTS recibido por HTTP, así que se envía siempre
+    Header set Strict-Transport-Security "max-age=31536000"
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType image/x-icon "access plus 1 year"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+</IfModule>

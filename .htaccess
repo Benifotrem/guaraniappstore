@@ -1,0 +1,9 @@
+# Defensa en profundidad: si por error la raíz del repositorio quedara
+# publicada, no se sirve nada. El document root debe ser public_html/.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

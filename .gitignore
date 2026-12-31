@@ -1,0 +1,18 @@
+# Configuración con secretos (nunca al repositorio)
+/config.php
+/public_html/config.php
+.env
+
+# Registros, copias de seguridad de la migración y temporales
+/logs/
+/backups/
+*.log
+*.bak
+*.bak*
+*.save
+*.save.*
+*.backup*
+*.broken
+.DS_Store
+.phpunit.result.cache
+/vendor/
